@@ -54,15 +54,30 @@ def brier(legs: pd.DataFrame, prob_col: str) -> float:
     return float(((legs[prob_col] - legs["hit"]) ** 2).mean())
 
 
-def verdict(legs: pd.DataFrame) -> dict:
+def verdict(legs: pd.DataFrame, prob_col: str = "jeffreys", baseline_col: str = "plain") -> dict:
+    """Per-market pass/fail. `brier_jeffreys` holds the Brier of `prob_col` (name kept for the first 2a run)."""
     markets = {}
     for market, q in legs.groupby("market"):
-        t = band_table(q)
+        t = band_table(q, prob_col)
         worst = float(t.gap_points.abs().max())
-        bj, bp = brier(q, "jeffreys"), brier(q, "plain")
+        bj, bp = brier(q, prob_col), brier(q, baseline_col)
         bands_pass = bool(worst <= MAX_GAP_POINTS)
         beats_plain = bool(bj < bp)
         markets[market] = {"legs": int(len(q)), "bands_pass": bands_pass, "worst_gap_points": worst,
                            "brier_jeffreys": bj, "brier_plain": bp, "beats_plain": beats_plain,
                            "pass": bands_pass and beats_plain, "bands": t.to_dict("records")}
     return {"markets": markets, "overall_pass": bool(markets) and all(m["pass"] for m in markets.values())}
+
+
+def choose_k(legs: pd.DataFrame, ks) -> tuple[int, pd.DataFrame]:
+    """Pick one global pull strength k: smallest worst band gap over all markets; ties -> lower Brier, smaller k."""
+    from props.baseline import pulled_estimate
+
+    rows = []
+    for k in ks:
+        q = legs.assign(pulled=pulled_estimate(legs["hits_prior_season"], legs["n_prior_season"], k))
+        worst = max(float(band_table(m, "pulled").gap_points.abs().max()) for _, m in q.groupby("market"))
+        rows.append({"k": k, "worst_gap_points": worst, "brier": brier(q, "pulled")})
+    table = pd.DataFrame(rows)
+    best = table.assign(w=table.worst_gap_points.round(9), b=table.brier.round(12)).sort_values(["w", "b", "k"])
+    return int(best.k.iloc[0]), table.sort_values("k").reset_index(drop=True)

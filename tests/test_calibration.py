@@ -50,3 +50,35 @@ def test_overall_pass_requires_every_market():
     assert v["markets"]["receptions"]["pass"] is True
     assert v["markets"]["passing_yards"]["pass"] is False
     assert v["overall_pass"] is False
+
+
+# ---------- Step 2a redo ----------
+from props.calibration import choose_k  # noqa: E402
+
+
+def k_legs():
+    # hits/n chosen so a moderate k is calibrated: 4 of 5 over, really hits 60%
+    return pd.DataFrame({"market": "receptions", "hits_prior_season": [4] * 200 + [1] * 200,
+                         "n_prior_season": 5, "hit": [1] * 120 + [0] * 80 + [1] * 80 + [0] * 120})
+
+
+def test_choose_k_minimises_worst_gap():
+    k, table = choose_k(k_legs(), range(1, 41))
+    # (4 + .5k)/(5 + k) = .6 and (1 + .5k)/(5 + k) = .4 -> k = 10
+    assert k == 10
+    assert table.set_index("k").loc[10, "worst_gap_points"] < 1
+
+
+def test_choose_k_tie_prefers_smaller():
+    df = pd.DataFrame({"market": "receptions", "hits_prior_season": [2] * 200, "n_prior_season": 4,
+                       "hit": [1, 0] * 100})
+    k, _ = choose_k(df, [3, 1, 2])  # every k gives exactly 0.5
+    assert k == 1
+
+
+def test_verdict_uses_given_column():
+    df = legs([0.5] * 100, [1, 0] * 50, plain=[1.0, 0.0] * 25 + [0.0, 1.0] * 25)
+    df["pulled"] = 0.9
+    v = verdict(df, prob_col="pulled")
+    assert v["markets"]["receptions"]["bands_pass"] is False
+    assert np.isclose(v["markets"]["receptions"]["brier_jeffreys"], brier(df, "pulled"))

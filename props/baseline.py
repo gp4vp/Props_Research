@@ -68,3 +68,17 @@ def build_legs(pg: pd.DataFrame, seasons: list[int]) -> pd.DataFrame:
                         "actual": actual, "hit": float(actual > line) if not pd.isna(actual) else np.nan,
                     })
     return pd.DataFrame(rows, columns=LEG_COLS)
+
+
+def drop_zero_snap_games(pg: pd.DataFrame) -> tuple[pd.DataFrame, int]:
+    """Step 2a redo: a game with 0 offensive snaps is not an offensive game (no leg, no history).
+
+    A missing snap value is kept: unknown is not zero.
+    """
+    zero = pg["offense_snaps"] == 0
+    return pg[~zero].copy(), int(zero.sum())
+
+
+def pulled_estimate(hits, n, k):
+    """(hits + 0.5k) / (n + k). k = 1 is the old F3D Jeffreys formula; larger k pulls toward 50%."""
+    return (hits + 0.5 * k) / (n + k)

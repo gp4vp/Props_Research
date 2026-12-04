@@ -102,3 +102,36 @@ def test_hit_is_strictly_over():
     leg = legs[legs.line_pct == 100].iloc[0]
     assert leg.line == 47.5 and leg.actual == 48 and leg.hit == 1
     assert (legs.actual != legs.line).all()
+
+
+# ---------- Step 2a redo ----------
+from props.baseline import drop_zero_snap_games, pulled_estimate  # noqa: E402
+
+
+def test_zero_snap_game_gives_no_leg_and_no_history():
+    df = games([50, 0, 40, 60, 55])
+    df["offense_snaps"] = [40, 0, 40, 40, 40]  # week 2: returner-only game
+    kept, dropped = drop_zero_snap_games(df)
+    assert dropped == 1
+    legs = legs_for(kept)
+    assert 2 not in set(legs.week)
+    leg = legs[(legs.week == 5) & (legs.line_pct == 100)].iloc[0]
+    assert leg.n_prior_season == 3  # weeks 1, 3, 4 only
+    assert leg.line == 50.5  # median of 50, 40, 60
+
+
+def test_missing_snap_value_kept():
+    df = games([50, 40, 60, 55])
+    df["offense_snaps"] = [40, np.nan, 40, 40]
+    kept, dropped = drop_zero_snap_games(df)
+    assert dropped == 0 and len(kept) == 4
+
+
+def test_k1_equals_jeffreys():
+    assert pulled_estimate(3, 4, 1) == (3 + 0.5) / (4 + 1)
+
+
+def test_larger_k_pulls_toward_half():
+    a, b = pulled_estimate(4, 5, 1), pulled_estimate(4, 5, 10)
+    assert 0.5 < b < a
+    assert pulled_estimate(1, 5, 10) > pulled_estimate(1, 5, 1)
