@@ -24,3 +24,7 @@ Append-only. Newest at the bottom.
 ## 2026-12-04 — Setup done in chat, not building
 - gp4vp creates the GitHub repo and gets the Odds API key. Claude (chat) does the rest of the setup: project folder `~/Documents/nfl-props-tool`, docs, `CLAUDE.md`, `.gitignore`, `.env` placeholder, and organizing old work into `reference/`. Setup is not building; no analysis code was written.
 - The API key never goes through chat. gp4vp pastes it into the local `.env` file himself.
+
+## 2026-12-04 — Skills choice
+- **Superpowers is the main skill set** (planning, test-first, debugging, verify-before-done). The Karpathy-style guidelines are not installed as a separate plugin; their four principles are copied into CLAUDE.md in our own words, to avoid two overlapping rule sets.
+- GitHub repo: https://github.com/gp4vp/Props_Research (local folder already has this as its `origin`; the first push happens from Claude Code).

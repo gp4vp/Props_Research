@@ -11,3 +11,9 @@ Read docs/SPEC.md, docs/PLAN.md, docs/DECISIONS.md and docs/STATUS.md before any
 - The user is a beginner. Do setup steps for him, explain in plain words, and lead with the answer. Recommend, don't list options. Ask only about goals, money, time or risk.
 - Use the superpowers skills: writing-plans at the start of each step, test-driven-development for code, systematic-debugging for failures, verification-before-completion before calling a step done.
 - Old work lives in `reference/` and is read-only: do not edit it.
+
+## Working principles (in the spirit of the Karpathy-style guidelines)
+- Think before coding: state assumptions, and ask when something that depends on goals, money, time or risk is unclear.
+- Simplicity first: write the least code that does the job. No extra features, options or abstractions that PLAN.md doesn't ask for.
+- Surgical changes: touch only what the current step needs. Don't tidy or rewrite unrelated code.
+- Goal-driven: turn each task into a check you can run, then loop until the check passes.
