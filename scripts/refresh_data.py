@@ -8,7 +8,8 @@ sys.path.insert(0, str(ROOT))
 
 import pandas as pd  # noqa: E402
 
-from props.player_games import LAG_STATS, PG_KEY, add_lagged_features, add_snaps, attach_games, old_cut_counts  # noqa: E402
+from props.player_games import (LAG_STATS, PG_KEY, add_lagged_features, add_played_zero_rows,  # noqa: E402
+                                add_snaps, attach_games, old_cut_counts)
 from props.sources import load_raw  # noqa: E402
 from props.stadiums import build_stadium_table  # noqa: E402
 
@@ -29,6 +30,7 @@ def main():
 
     pg, join_report = attach_games(ps, sch)
     pg, snap_report = add_snaps(pg, raw["snap_counts"], raw["ids"])
+    pg, zero_report = add_played_zero_rows(pg, raw["snap_counts"], raw["ids"], sch)
     pg = pg[pg["position"].isin(POSITIONS)]
     pg = add_lagged_features(pg)
 
@@ -59,7 +61,7 @@ def main():
             "scheduled_games_by_week": {int(k): int(v) for k, v in reg26.groupby("week").size().items()},
         },
         "check_duplicates_and_unmatched": {
-            **join_report, **snap_report, "offense_snap_gap": snap_gap,
+            **join_report, **snap_report, "offense_snap_gap": snap_gap, "zero_stat_rows": zero_report,
             "final_duplicate_player_games": int(pg.duplicated(PG_KEY).sum()),
             "final_same_player_same_day_rows": int(pg.duplicated(["player_id", "gameday"]).sum()),
         },
@@ -87,7 +89,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     keep = ["season", "week", "game_id", "gameday", "player_id", "player_display_name", "position", "team",
             "opponent_team", "is_home", "spread_line", "total_line", "roof", "surface", "temp", "wind",
-            "stadium_id", "prior_games"] + [f"prior5_{s}" for s in LAG_STATS] + OUTCOMES
+            "stadium_id", "zero_stat_added", "prior_games"] + [f"prior5_{s}" for s in LAG_STATS] + OUTCOMES
     pg[keep].to_parquet(out / "player_games.parquet", index=False)
     build_stadium_table(sch).to_csv(out / "stadiums.csv", index=False)
     (out / "refresh_report.json").write_text(json.dumps(report, indent=2, default=str))

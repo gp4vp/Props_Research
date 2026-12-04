@@ -1,0 +1,11 @@
+# MVP1-F3D independent review — start here
+
+**Review question:** On F3A's roster-derived historical candidates, do a prior attainment rate and a Normal distribution around the direct season-yard mean yield credible next-game probabilities at 12 hypothetical, development-derived thresholds?
+
+1. Read `MVP1_F3D_COMPLETION_REPORT.md`, `research/sprints/MVP1_F3D_EXPERIMENT_SPEC.md`, `MVP1_F3D_METHODOLOGICAL_AUDIT.md`, `MVP1_F3D_CALIBRATION_ASSESSMENT.md`, and `MVP1_F3D_POPULATION_COVERAGE_REPORT.md`. The threshold cutoffs are research examples, not historical sportsbook offers. Prior Sprint 1A/1C/3A–3D/5A–5B probability work is acknowledged, and F3C's accepted negative result is preserved.
+2. Inspect `scripts/mvp1_f3d.py` and `tests/test_mvp1_f3d.py`. The row-level `outputs/mvp1_f3d/candidate_probabilities.parquet` records all candidate/threshold forecasts, exact prior source game IDs, earlier residual counts/spreads and outcome states. The forecast is created before the target label is reattached.
+3. Check `threshold_scorecard.csv` for every period, season, market, threshold and method. It separates all candidates, ACT/INA, cold starts, available forecasts, available unresolved outcomes, scored rows and events. `paired_comparisons.csv` compares Normal with Jeffreys on identical scored rows and includes season-week block 95% intervals. `calibration_reliability.csv` includes fixed bins, counts and Wilson event-rate intervals.
+4. `manifest.json` pins raw/upstream and F3D outputs by SHA256. `scripts/verify_mvp1_f3d.py` independently reconstructs source histories, spreads, formulas and saved scores from the pinned files. `verification.txt` and `tests.txt` record a passing verifier and two passing focused tests. Raw source data remain in the repository, referenced by hash rather than copied into this bundle.
+5. From repository root run `./.venv/bin/python scripts/mvp1_f3d.py`, `./.venv/bin/python scripts/verify_mvp1_f3d.py`, and `./.venv/bin/python -m unittest tests.test_mvp1_f3d -v`.
+
+**Boundary:** 2024 and 2025 were previously exposed. Final weekly rosters are not verified pregame snapshots, and unresolved outcomes can select the scored subset. F3D makes no all-candidate calibration, offered-prop, sportsbook-value or profitability claim. The work stops here for independent review; no contextual probability model was started.

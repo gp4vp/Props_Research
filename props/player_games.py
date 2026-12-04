@@ -98,3 +98,40 @@ def add_lagged_features(pg: pd.DataFrame, window: int = 5) -> pd.DataFrame:
         out[f"prior{window}_{stat}"] = g[stat].transform(
             lambda z: z.shift(1).rolling(window, min_periods=1).mean())
     return out
+
+
+ZERO_STATS = ["passing_yards", "rushing_yards", "receiving_yards", "receptions", "targets", "carries",
+              "target_share"]
+OFFENSE_POSITIONS = ["QB", "RB", "FB", "WR", "TE"]
+
+
+def add_played_zero_rows(pg: pd.DataFrame, snap_counts: pd.DataFrame, ids: pd.DataFrame,
+                         schedules: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+    """Add a zero-stat row when snap data shows an offensive player on the field but he has no stat row.
+
+    No snaps (or no snap row) means did-not-play: nothing is added. Unlinked IDs are counted, not added.
+    """
+    s = snap_counts[(snap_counts["game_type"] == "REG") & (snap_counts["offense_snaps"] > 0)
+                    & snap_counts["position"].isin(OFFENSE_POSITIONS)]
+    idmap = ids.dropna(subset=["gsis_id", "pfr_id"]).drop_duplicates("pfr_id")[["pfr_id", "gsis_id"]]
+    s = s.merge(idmap, left_on="pfr_player_id", right_on="pfr_id", how="left")
+    no_link = s["gsis_id"].isna()
+    s = s[~no_link].rename(columns={"gsis_id": "player_id", "player": "player_display_name"})
+    have = set(zip(pg["game_id"], pg["player_id"]))
+    s = s[[k not in have for k in zip(s["game_id"], s["player_id"])]]
+    s = s.drop_duplicates(["game_id", "player_id"], keep=False)
+
+    games = completed_reg_games(schedules)[["game_id", "home_team", "away_team"] + GAME_COLS[1:]]
+    s = s[["game_id", "season", "week", "player_id", "player_display_name", "position", "team",
+           "offense_snaps", "offense_pct"]].merge(games, on="game_id", how="inner")
+    in_game = (s["team"] == s["home_team"]) | (s["team"] == s["away_team"])
+    s = s[in_game]
+    s["is_home"] = s["team"] == s["home_team"]
+    s["opponent_team"] = s["away_team"].where(s["is_home"], s["home_team"])
+    s = s.drop(columns=["home_team", "away_team"]).assign(**{c: 0.0 for c in ZERO_STATS},
+                                                           zero_stat_added=True)
+    out = pd.concat([pg.assign(zero_stat_added=False), s], ignore_index=True)
+    out = out.sort_values(["gameday", "game_id", "player_id"]).reset_index(drop=True)
+    report = {"zero_rows_added": int(len(s)), "skipped_no_id_link": int(no_link.sum()),
+              "skipped_team_not_in_game": int((~in_game).sum())}
+    return out, report

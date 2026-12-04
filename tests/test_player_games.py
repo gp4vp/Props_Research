@@ -165,3 +165,51 @@ def test_game_id_conflict_found_with_gappy_index():
     players.loc[3, "game_id"] = "WRONG"
     _, report = attach_games(players, schedule)
     assert report["source_game_id_conflicts"] == 1
+
+
+# ---------- Step 2a Task 1: played-but-no-stats zero rows ----------
+from props.player_games import add_played_zero_rows  # noqa: E402
+
+
+def zero_fixture(offense_snaps=12, pfr_link="P9"):
+    players, schedule = fixtures()
+    pg, _ = attach_games(players, schedule)
+    snaps = pd.DataFrame([dict(game_id="g1", game_type="REG", season=2022, week=1, pfr_player_id="P9",
+                               player="Backup Guy", position="WR", team="AAA", opponent="BBB",
+                               offense_snaps=offense_snaps, offense_pct=0.2),
+                          dict(game_id="g1", game_type="REG", season=2022, week=1, pfr_player_id="P1",
+                               player="P1", position="WR", team="AAA", opponent="BBB",
+                               offense_snaps=50, offense_pct=0.8)])
+    ids = pd.DataFrame([dict(gsis_id="p9", pfr_id=pfr_link), dict(gsis_id="p1", pfr_id="P1")])
+    return pg, snaps, ids, schedule
+
+
+def test_played_without_stats_becomes_zero_row():
+    pg, snaps, ids, schedule = zero_fixture()
+    out, report = add_played_zero_rows(pg, snaps, ids, schedule)
+    added = out[out.zero_stat_added]
+    assert report["zero_rows_added"] == 1 and len(added) == 1
+    row = added.iloc[0]
+    assert row.player_id == "p9" and row.receiving_yards == 0 and row.receptions == 0
+    assert row.offense_snaps == 12 and row.is_home == True and row.opponent_team == "BBB"  # noqa: E712
+    assert row.gameday == "2022-09-11" and row.total_line == 44.5
+    assert not out[~out.zero_stat_added].empty
+
+
+def test_no_snaps_means_no_row():
+    pg, snaps, ids, schedule = zero_fixture(offense_snaps=0)
+    out, report = add_played_zero_rows(pg, snaps, ids, schedule)
+    assert report["zero_rows_added"] == 0 and len(out) == len(pg)
+
+
+def test_unlinked_snap_row_counted_not_added():
+    pg, snaps, ids, schedule = zero_fixture(pfr_link=None)
+    out, report = add_played_zero_rows(pg, snaps, ids, schedule)
+    assert report["skipped_no_id_link"] == 1 and report["zero_rows_added"] == 0
+
+
+def test_existing_stat_row_untouched():
+    pg, snaps, ids, schedule = zero_fixture()
+    out, _ = add_played_zero_rows(pg, snaps, ids, schedule)
+    assert out.duplicated(["game_id", "player_id"]).sum() == 0
+    assert out[(out.player_id == "p1") & (out.game_id == "g1")].receiving_yards.iloc[0] == 20
