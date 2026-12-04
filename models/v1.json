@@ -1,0 +1,82 @@
+{
+  "base": "pulled hit rate, k=7",
+  "kept_blocks": [
+    "b_role"
+  ],
+  "features": [
+    "prior5_target_share",
+    "prior5_carry_share",
+    "prior5_offense_pct"
+  ],
+  "model": {
+    "passing_yards": {
+      "mean": {
+        "prior5_target_share": 0.0003729413901844439,
+        "prior5_carry_share": 0.14106045471396547,
+        "prior5_offense_pct": 0.9363945409429282
+      },
+      "sd": {
+        "prior5_target_share": 0.0016210430889027551,
+        "prior5_carry_share": 0.07558595087333239,
+        "prior5_offense_pct": 0.09399194374486476
+      },
+      "coef": {
+        "prior5_target_share": 0.09211042845083048,
+        "prior5_carry_share": -0.002344118468021344,
+        "prior5_offense_pct": -0.09320513120250405
+      }
+    },
+    "receiving_yards": {
+      "mean": {
+        "prior5_target_share": 0.14127819207804718,
+        "prior5_carry_share": 0.09300512403297609,
+        "prior5_offense_pct": 0.6157933584747538
+      },
+      "sd": {
+        "prior5_target_share": 0.0772907670704704,
+        "prior5_carry_share": 0.18981432185706035,
+        "prior5_offense_pct": 0.21260712858849357
+      },
+      "coef": {
+        "prior5_target_share": -0.13788840229870872,
+        "prior5_carry_share": -0.0022723533782553567,
+        "prior5_offense_pct": 0.19719365494682867
+      }
+    },
+    "receptions": {
+      "mean": {
+        "prior5_target_share": 0.1512427813528026,
+        "prior5_carry_share": 0.09650015395280213,
+        "prior5_offense_pct": 0.6308720651091985
+      },
+      "sd": {
+        "prior5_target_share": 0.08217680734624837,
+        "prior5_carry_share": 0.19156570339906853,
+        "prior5_offense_pct": 0.2179311815021117
+      },
+      "coef": {
+        "prior5_target_share": -0.17569463420577666,
+        "prior5_carry_share": -0.0017371151331336417,
+        "prior5_offense_pct": 0.19847267827325274
+      }
+    },
+    "rushing_yards": {
+      "mean": {
+        "prior5_target_share": 0.06154729942918664,
+        "prior5_carry_share": 0.3155641109469725,
+        "prior5_offense_pct": 0.5684538926681785
+      },
+      "sd": {
+        "prior5_target_share": 0.05502383681719905,
+        "prior5_carry_share": 0.19313943699089298,
+        "prior5_offense_pct": 0.27441711364327326
+      },
+      "coef": {
+        "prior5_target_share": 0.11698120964517977,
+        "prior5_carry_share": 0.0011677552657613744,
+        "prior5_offense_pct": -0.012855149743287388
+      }
+    }
+  },
+  "code_commit": "31b0a32"
+}

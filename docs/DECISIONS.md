@@ -91,3 +91,16 @@ Run once on code commit `9965341`, after the rules were pushed in `6d75844`. **2
 - **Block (e) timing rule:** a teammate's Out status counts only if its injury-report record was last modified **before that team's kickoff** (`date_modified` < kickoff). A record modified after kickoff, or with no timestamp, or with no matching kickoff, does not count. Checked before writing these rules: timestamps exist for 2022–2024 (all but one Out record stamped before kickoff, median ~46 hours before) but **not for 2025**. So block (e) is **untested for 2025 and cannot be kept**. It is still fitted on 2023 and its 2024-only effect is reported as information.
 - **Pass bar:** on 2024–25, every band within ±5 points in each of the four markets (bands under 100 legs merge toward 50%), and a lower Brier than the plain hit rate.
 - **Stop after (e).** v1 = v0-candidate + kept blocks, frozen whether or not it passes, and reported next to v0-candidate. No further tuning.
+
+## 2026-12-04 — Step 2b result: v1 FROZEN = v0-candidate + role/usage; still fails the pass bar
+Run once on code commit `31b0a32`, after the rules were pushed in `a0dacd1`. **2023–25 have been seen, so this is a sanity check; Steps 3 and 5 are the clean tests.** Fit on 18,385 legs (2023), checked on 36,305 legs (2024–25). Feature coverage 100% except wind (93–98%) and injuries (0% in 2025, by the timing rule).
+- **Block decisions (one try each):**
+  - (a) game total/spread: **dropped** (Brier 0.23255 → 0.23251, but passing worst gap 9.0 → 9.6 and receiving 7.5 → 9.2).
+  - (b) role/usage: **kept** (Brier 0.23255 → 0.23188; worst gaps passing 9.0 → 7.5, receiving 7.5 → 5.7, receptions 6.5 → 6.2, rushing 3.7 → 2.6).
+  - (c) opponent: **dropped** (Brier 0.23188 → 0.23182, but passing 7.5 → 8.6, receiving 5.7 → 7.0).
+  - (d) weather: **dropped** (Brier got worse, 0.23188 → 0.23229).
+  - (e) injuries: **untested for 2025, not kept.** Information only, 2024: Brier 0.23181 → 0.23177, but receiving worst gap 3.4 → 12.0.
+- **v1 frozen** = v0-candidate (pulled hit rate, k = 7) + per-market role nudge (last-5 target share, carry share, snap %). Coefficients in `models/v1.json`.
+- **v1 on 2024–25:** rushing **pass** (worst 2.6 pts); receiving fail (5.7, the 70–90% band); receptions fail (6.2; estimates run ~5–6 points high through the 30–50% bands); passing fail (7.5; too high at the low end, too low at 50–70%). Beats the plain hit rate in all four markets (Brier 0.2175/0.2367/0.2248/0.2372 vs 0.2225/0.2470/0.2342/0.2473).
+- **v0-candidate on 2024–25 (for comparison):** worst gaps passing 9.0, receiving 7.5, receptions 6.5, rushing 3.7.
+- Per rule 4, no further tuning.
