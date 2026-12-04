@@ -68,3 +68,15 @@ Run once on code commit `c8d7b8a`, after the rules were pushed in `da993f9`. 54,
 - **Scored once:** 2024 and 2025 regular season.
 - **Pass bar:** on 2024–25, in each of the four markets, every 10-point band within ±5 points of its actual hit rate (bands under 100 legs merge with their neighbour toward 50%), **and** a lower Brier score than the plain hit rate on the same legs.
 - **If it fails:** no third variant. Report the table and stop.
+
+## 2026-12-04 — Step 2a redo result: FAILS again (3 of 4 markets); v0 NOT frozen; no third variant
+Run once on code commit `9965341`, after the rules were pushed in `6d75844`. **2023–25 had already been seen, so this is a sanity check, not clean validation; Steps 3 and 5 are the clean tests.**
+- **Kick-returner fix:** 848 player-games with 0 offensive snaps (2022–25) removed before building legs.
+- **k chosen on 2023 only: k = 7** (worst 2023 gap 9.9 points; k = 1, the old Jeffreys, had 24.9). Written to `k_choice_2a_redo.json` before 2024–25 legs were built.
+- **2024–25, scored once (36,305 legs):**
+  - Rushing yards: **pass** (worst gap 3.7 pts; Brier 0.237 vs plain 0.247).
+  - Receiving yards: fail (worst 7.5 pts, the 70–90% band: 72.6% estimated vs 65.1% actual; Brier 0.238 vs 0.247).
+  - Receptions: fail (worst 6.5 pts, the 30–40% band: 35.1% vs 28.6%; Brier 0.226 vs 0.234).
+  - Passing yards: fail (worst 9.0 pts; too high at the low end, too low at 50–70%; Brier 0.218 vs 0.223).
+- **Beats the plain hit rate in all four markets.** Worst gaps fell from 16–22 points (first run) to 3.7–9.0.
+- Per the approved rule, no third variant is tried. Next move is gp4vp's.
