@@ -80,3 +80,4 @@ Run once on code commit `9965341`, after the rules were pushed in `6d75844`. **2
   - Passing yards: fail (worst 9.0 pts; too high at the low end, too low at 50–70%; Brier 0.218 vs 0.223).
 - **Beats the plain hit rate in all four markets.** Worst gaps fell from 16–22 points (first run) to 3.7–9.0.
 - Per the approved rule, no third variant is tried. Next move is gp4vp's.
+- **Independent review: verdict genuine.** All reported numbers recomputed and matching; k = 7 re-derived from 2023 legs rebuilt with data cut at end of 2023 (no 2024–25 leak). Information only (not a re-tune): no k in 5–15 passes all four markets on 2024–25, because passing wants a smaller k and receiving/receptions a larger one. Minor: the report field `brier_jeffreys` holds the pulled estimate's Brier in the redo output.
