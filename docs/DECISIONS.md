@@ -58,3 +58,13 @@ Run once on code commit `c8d7b8a`, after the rules were pushed in `da993f9`. 54,
 - **Not a bug:** 3 legs re-computed by hand match exactly; average estimate ≈ actual rate in every market (e.g. receiving 44.7% vs 44.8%). Overconfidence is largest with 3–5 games of history (76% estimated vs 58% actual, receiving) but remains with 10+ games (76% vs 66%). The 100% line alone also fails (worst gaps 8.6–22.1), so the 3-line rule did not cause it.
 - **Per the pre-registration, nothing was tuned on 2023–25 and v0 is not frozen.** The next move is gp4vp's decision.
 - **Independent review (one reviewer):** failure confirmed genuine. 400 legs rebuilt independently all match; no bug inflates the gaps. One rule breach found: 1,050 existing stat rows with 0 offensive snaps (mostly kick/punt returners) were still scored (123 legs, all misses) and fed lines/history; the "no snaps = no leg" rule was only applied to the added zero-stat rows. Measured effect of removing them: worst gaps move ≤0.5 points (passing 16.0, rushing 18.9, receiving 21.9, receptions 21.4); verdict unchanged. **Not re-run** (2023–25 are scored once); to be fixed before any redo. Also noted: Step 2a uses player-based lines, not F3D's fixed yard thresholds, so it is not a like-for-like replay of F3D (old F3D also showed 2–7 point average calibration error).
+
+## 2026-12-04 — Step 2a redo pre-registration (approved by gp4vp; written and pushed before any run)
+2023–25 results have already been seen once, so this redo is a **sanity check, not clean validation**. Steps 3 and 5 are the clean tests.
+- **Everything from the first 2a pre-registration stays**, except as changed here.
+- **Kick-returner fix:** any player-game with 0 offensive snaps is removed before legs are built: it is never a scored leg and never feeds a line or history. A player-game whose snap value is missing is kept (unknown is not zero).
+- **Estimate:** pulled hit rate = (games over the line + 0.5 × k) / (games + k), from the player's earlier same-season games. k = 1 is the old Jeffreys formula; bigger k pulls harder toward 50%.
+- **One global k for all markets**, chosen on **2023 legs only**, from k = 1, 2, …, 40. Choice rule: the k with the smallest worst band gap across all four markets (bands and pooling as before); ties go to the lower total Brier score, then the smaller k. k is written down before 2024–25 legs are scored.
+- **Scored once:** 2024 and 2025 regular season.
+- **Pass bar:** on 2024–25, in each of the four markets, every 10-point band within ±5 points of its actual hit rate (bands under 100 legs merge with their neighbour toward 50%), **and** a lower Brier score than the plain hit rate on the same legs.
+- **If it fails:** no third variant. Report the table and stop.
