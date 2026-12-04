@@ -37,3 +37,16 @@ Append-only. Newest at the bottom.
 - **Inactives source (Blocker 6):** nflverse weekly rosters mark inactives (`INA`) but carry **no timestamp**, and nflverse injury reports have a `date_modified` timestamp only for 2022–2024 (none for 2025–26). Neither proves the data is out 80 minutes before kickoff. Recommendation: use the ESPN feed for live inactives in Step 4; check its timing then.
 - **Weather in the schedule is patchy:** wind is filled for 96/187 outdoor games in 2022, ~97% in 2024–25, and 44/123 in 2026. Step 2b must treat missing wind as missing. Stadium coordinates are not added yet (no sourced list); needed only if a weather API is used.
 - **FTN charting** exists for every season 2022–2026.
+
+## 2026-12-04 — Step 2a pre-registration (written and pushed before any backtest run)
+These rules are fixed now and are not changed after seeing results. 2023–2025 are scored once.
+- **Old method found:** the F3D code is in `reference/old-codex/scripts/mvp1_f3d.py` (byte-identical copy; full old folder at `~/iCloud Drive (Archive)/Documents/NFL-Prop_research/NFL_Research_Feasibility_Audit_v0.1/`).
+- **Zero-stat games:** a player-game with no stat row is added as a zero-stat game **only** when snap data shows the player had offensive snaps. No snaps = did not play = no leg (void). 3,979 rows added; 75 snap rows had no ID link and were skipped (counted).
+- **Markets (spec v1):** passing yards (QB); rushing yards (QB, RB); receiving yards (RB, WR, TE); receptions (RB, WR, TE). FB excluded.
+- **Proxy lines:** take the median of the player's last 5 played games for that stat (any season, strictly before the game), needing at least 3. Test **three lines** per player-game and market: 80%, 100% and 120% of that median, each set to `floor(x) + 0.5` (always a .5 line, no pushes). If two of the three land on the same line, the duplicate is dropped.
+- **Realistic-line floor (assumption, not checked against FanDuel):** a line is skipped below passing 100.5, rushing 5.5, receiving yards 5.5, receptions 1.5.
+- **Estimate (old F3D, unchanged):** from the player's earlier games **in the same season**: Jeffreys = (games over the line + 0.5) / (games + 1); plain hit rate = games over / games. "Over" means strictly above the line. Needs at least 3 earlier same-season games, otherwise no leg.
+- **Scored:** 2023, 2024, 2025 regular season. 2022 only feeds lines.
+- **Bands:** 10-point bands of the Jeffreys estimate. A band with fewer than 100 legs is merged with its neighbour toward 50% until it has 100.
+- **Pass bar (per market, pooled 2023–25):** every band's actual hit rate within ±5 points of its average estimate, **and** Jeffreys Brier score lower than plain hit rate's on the same legs. Step 2a passes only if all four markets pass. Season and position splits are information only.
+- **If it fails:** nothing is tuned on 2023–25; report and stop.
