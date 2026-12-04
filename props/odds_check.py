@@ -33,7 +33,10 @@ def _ok(resp) -> None:
 
 
 def _used(resp) -> int:
-    return int(resp.headers.get("x-requests-used", 0))
+    used = resp.headers.get("x-requests-used")
+    if used is None:  # unknown usage is not zero usage
+        raise BudgetStop("Odds API sent no credit count; stopping to protect the budget")
+    return int(used)
 
 
 def check_fanduel_props(api_key: str, get=requests.get) -> dict:

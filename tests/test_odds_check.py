@@ -104,3 +104,20 @@ def test_skips_games_already_started():
 
     check_fanduel_props(KEY, get=get)
     assert "/events/ev1/odds" in calls[-1]
+
+
+def test_missing_credit_header_stops():
+    class NoHeader(FakeResp):
+        def __init__(self, payload):
+            super().__init__(payload, 0)
+            self.headers = {}
+
+    calls = []
+
+    def get(url, params=None, timeout=None):
+        calls.append(url)
+        return NoHeader(EVENTS)
+
+    with pytest.raises(BudgetStop):
+        check_fanduel_props(KEY, get=get)
+    assert len(calls) == 1

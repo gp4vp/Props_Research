@@ -1,22 +1,23 @@
 # STATUS — NFL Props Research Tool
 
-**Updated:** 2026-12-04 (evening)
+**Updated:** 2026-12-04 (night)
 
-**Where we are:** Spec v1 and PLAN.md approved. All building happens in Claude Code only. The project folder `~/Documents/nfl-props-tool` is set up with docs, `CLAUDE.md`, `.gitignore` and a `.env` placeholder. No analysis code written yet.
+**Where we are:** Step 1 (data refresh) is done. All of its checks pass (see DECISIONS.md, 2026-12-04 Step 1 entry). Code is on GitHub (gp4vp/Props_Research, private).
 
-**Plan in one line:** 1 Data refresh → 2 Calibration backtest (2a baseline, 2b adjustments) → 3 Real-price test on the 27 saved games → 4 Email + pick log → 5 Live paper run. Fast path to the first real answer: about 1.5 working days. Cost $0.
+**What exists now:**
+- `scripts/refresh_data.py` pulls nflverse 2022–2026 and builds `data/processed/player_games.parquet` (27,957 QB/RB/FB/WR/TE player-games, every predictor lagged to before kickoff), `stadiums.csv` (41 stadiums, roof type) and `refresh_report.json` (the evidence). Data files are rebuilt by re-running; they are not in git.
+- `scripts/odds_check.py`: one-call FanDuel props check. 1 of 500 credits used this month.
+- 18 automated tests, including a leakage test proven to catch a deliberate leak.
+
+**Plan in one line:** 1 Data refresh ✅ → 2 Calibration backtest (2a baseline, 2b adjustments) → 3 Real-price test on the 27 saved games → 4 Email + pick log → 5 Live paper run.
 
 **Still needed from gp4vp:**
-1. Create the empty private GitHub repo and share its URL (Claude Code connects the folder to it).
-2. Get the free Odds API key and paste it into `.env` (open the file in TextEdit, paste after `ODDS_API_KEY=`).
-3. Install the superpowers plugin inside Claude Code (two commands in README.md).
-4. **Find the old Codex work**: the MVP1_F3D code and the 27 saved FanDuel games (Weeks 6–7). Not on this Mac in Documents, Downloads or Desktop; the Codex folders there are empty. Needed for Step 3, not for Step 1.
-5. Later decisions (not needed for Step 1): where the live run lives, email method, the step 3 "go" rule.
+1. **Find the old Codex work** (MVP1_F3D code and the 27 saved FanDuel games, Weeks 6–7). Needed for Step 3, not Step 2.
+2. Later decisions (not needed for Step 2): where the live run lives, email method, the Step 3 "go" rule.
 
-**Open items carried over:**
-- Game-day inactives source: choose after checking timing in step 1.
-- FTN charting coverage: checked in step 1, tested last in 2b.
-- About 5 regular-season weeks left, so the 100-leg go/no-go read lands around the playoffs.
-- Old F3D work already viewed 2024/25, so the 2023–25 backtest is a sanity check, not clean validation. Steps 3 and 5 are the clean tests.
+**Open items for Step 2:**
+- Add the 3,979 "played but no stat row" games back as zero-stat games (recommended).
+- Missing wind is missing; 2022 and 2026 wind coverage is partial.
+- Old F3D work already viewed 2024/25, so the 2023–25 backtest is a sanity check, not clean validation.
 
-**Next:** open Claude Code in `~/Documents/nfl-props-tool`, paste the prompt from `FIRST_PROMPT.md`. When Step 1 finishes, copy STATUS and DECISIONS back into the claude.ai project.
+**Next:** Step 2a (baseline calibration backtest), in a new session.

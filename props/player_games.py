@@ -30,7 +30,7 @@ def _fixture(games: pd.DataFrame) -> pd.DataFrame:
 
 
 def attach_games(player_stats: pd.DataFrame, schedules: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
-    p = player_stats[player_stats["season_type"] == "REG"].copy()
+    p = player_stats[player_stats["season_type"] == "REG"].reset_index(drop=True)
     p["season"] = p["season"].astype(int)
     p["week"] = p["week"].astype(int)
     fx = _fixture(completed_reg_games(schedules))

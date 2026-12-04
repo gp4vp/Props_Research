@@ -156,3 +156,12 @@ def test_unmatched_snap_rows_counted():
     assert report["player_games_without_snaps"] == 1
     assert out.set_index("player_id").loc["g1", "offense_pct"] == 0.8
     assert pd.isna(out.set_index("player_id").loc["g2", "offense_pct"])
+
+
+def test_game_id_conflict_found_with_gappy_index():
+    players, schedule = fixtures()
+    post = players.iloc[[0]].assign(season_type="POST")
+    players = pd.concat([post, post, post, players], ignore_index=True)  # REG rows get labels 3..8
+    players.loc[3, "game_id"] = "WRONG"
+    _, report = attach_games(players, schedule)
+    assert report["source_game_id_conflicts"] == 1
