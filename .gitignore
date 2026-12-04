@@ -8,3 +8,5 @@ __pycache__/
 _to_delete/
 data/raw/
 .claude/settings.local.json
+data/processed/
+.superpowers/

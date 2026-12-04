@@ -1,0 +1,15 @@
+[project]
+name = "props"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["pandas", "nflreadpy", "pyarrow", "requests", "python-dotenv"]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
