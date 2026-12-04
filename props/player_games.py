@@ -55,15 +55,15 @@ def attach_games(player_stats: pd.DataFrame, schedules: pd.DataFrame) -> tuple[p
     return pg, report
 
 
-def old_cut_counts(player_stats: pd.DataFrame, schedules: pd.DataFrame) -> dict:
-    """Counts for the old audit's cut: 2022-2025 plus 2026 weeks 1-5 (data as of Oct 9, 2026)."""
-    def in_cut(df):
-        season, week = df["season"].astype(int), df["week"].astype(int)
-        return season.between(2022, 2025) | ((season == 2026) & (week <= 5))
+OLD_AUDIT_PULL_DATE = "2026-10-09"
 
-    p = player_stats[(player_stats["season_type"] == "REG") & in_cut(player_stats)]
+
+def old_cut_counts(player_stats: pd.DataFrame, schedules: pd.DataFrame) -> dict:
+    """Counts as of the old audit's pull date: completed REG games played on or before Oct 9, 2026."""
     g = completed_reg_games(schedules)
-    return {"regular_season_rows": int(len(p)), "completed_games": int(g[in_cut(g)]["game_id"].nunique())}
+    cut_ids = set(g.loc[g["gameday"].astype(str) <= OLD_AUDIT_PULL_DATE, "game_id"])
+    p = player_stats[(player_stats["season_type"] == "REG") & player_stats["game_id"].isin(cut_ids)]
+    return {"regular_season_rows": int(len(p)), "completed_games": len(cut_ids)}
 
 
 LAG_STATS = ["passing_yards", "rushing_yards", "receiving_yards", "receptions", "targets", "carries",

@@ -70,15 +70,16 @@ def test_game_context_attached():
     assert row["roof"] == "outdoors"
 
 
-def test_old_cut_filters_2026_week_6_plus():
+def test_old_cut_is_by_date_oct_9_2026():
+    """Old audit pulled data on Oct 9, 2026: only games played by then count (not 'week 5')."""
     players, schedule = fixtures()
     extra_s = pd.DataFrame([sched_row(2026, 5, "h5", "2026-10-08", "AAA", "BBB"),
-                            sched_row(2026, 6, "h6", "2026-10-15", "AAA", "BBB")])
-    extra_p = players.iloc[[0, 1]].copy()
-    extra_p["season"], extra_p["week"], extra_p["game_id"] = 2026, 5, "h5"
-    late = extra_p.copy()
-    late["week"], late["game_id"] = 6, "h6"
-    counts = old_cut_counts(pd.concat([players, extra_p, late]), pd.concat([schedule, extra_s]))
+                            sched_row(2026, 5, "h5b", "2026-10-11", "CCC", "DDD")])
+    early = players.iloc[[0, 1]].copy()
+    early["season"], early["week"], early["game_id"] = 2026, 5, "h5"
+    late = early.copy()
+    late["game_id"], late["team"], late["opponent_team"] = "h5b", "CCC", "DDD"
+    counts = old_cut_counts(pd.concat([players, early, late]), pd.concat([schedule, extra_s]))
     assert counts == {"regular_season_rows": 8, "completed_games": 4}
 
 
