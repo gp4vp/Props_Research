@@ -1,0 +1,29 @@
+# Phase 1B — pregame population assessment
+
+**Unit required for any later pregame study:** a player, game, market, and decision timestamp. The five populations below are nested only in some cases; no one saved table establishes all of them.
+
+| Population | Candidate free evidence | What it establishes | What remains unverified |
+|---|---|---|---|
+| Rostered before kickoff | [nflverse weekly rosters](https://nflreadr.nflverse.com/reference/load_rosters_weekly.html) (documented back to 2002), [roster/status dictionary](https://nflreadr.nflverse.com/articles/dictionary_rosters.html), and daily roster releases | Player, team, week, nominal status | The weekly row's exact publication time and whether a retrospective row represents the status at a chosen pregame timestamp. A week-level `ACT` code is not a game-day active certificate. Data not acquired here. |
+| Designated game-day active/inactive | [NFL gamebooks](https://static.www.nfl.com/image/upload/v1790594138/gamecenter/aa29c59c-4feb-11f1-abca-2c54536568a9.pdf) list lineups, substitutions, did-not-play and not-active players. The [NFL game-day process](https://operations.nfl.com/gameday/pre-game/countdown-to-kickoff) includes the inactive list at the 90-minute meeting. | Official postgame record of the designation for sampled games | A scalable historical archive and original pre-kickoff publication timestamp; late changes; emergency third-QB eligibility. Gamebook is final, not proof of a pregame vintage. |
+| Participated | [nflverse/PFR snap counts](https://nflreadr.nflverse.com/articles/dictionary_snap_counts.html), [participation data](https://nflreadr.nflverse.com/articles/dictionary_participation.html), official gamebook lineups and DNP sections | Postgame evidence of snaps/plays, subject to coverage and ID joins | Complete 2023+ during-season participation: [nflverse says](https://nflreadr.nflverse.com/articles/nflverse_data_schedule.html) FTN participation is published only after the postseason. Snap counts are postgame and use PFR IDs. Zero offensive snaps may still coexist with special-teams activity. |
+| Appears in postgame stats | The six saved nflverse parquet files and `outputs/phase1b/audit.json` | Exact observed rows and outcomes within this snapshot | Absent active players, DNPs, and whether zero-production participants are consistently represented. |
+| Had a pre-kickoff sportsbook prop | A timestamped free quote/menu archive, if found and verified; future self-collected screenshots/API captures under applicable terms | Market, player, book, line, price, availability and time | **No free, complete historical source verified.** [The Odds API historical props](https://the-odds-api.com/historical-odds-data/) are paid and start May 2023 for additional markets. No purchase or substitute observations were made. |
+
+## Direct counterexample to stats rows as eligibility
+
+The official [2026 Week 3 Cardinals–49ers gamebook](https://static.www.nfl.com/image/upload/v1790594138/gamecenter/aa29c59c-4feb-11f1-abca-2c54536568a9.pdf) lists **Mac Jones (SF)** and **Gardner Minshew (ARI)** under “Did Not Play,” separate from “Not Active.” Neither has a row in the saved `stats_player_week_2026.parquet` for `2026_03_ARI_SF`. This is a two-player, one-game demonstration of missing DNP observations, **not a league-wide missingness estimate** and not evidence either player had a passing prop. The gamebook also shows other named lineup/substitution and inactive players whose relation to stats rows requires ID-level reconciliation.
+
+## What the current counts do and do not say
+
+The saved stats contain 118 QB zero-attempt, 1,078 RB zero-carry, 1,462 WR zero-target, and 608 TE zero-target **observed** rows. These are lower bounds on zero-opportunity rows in the active universe only if all such rows truly refer to game-day active players; that assumption was not validated. They are not estimates of all eligible zero-production player-games. The number of **absent active players** and the number of **prop-offered players** remain unknown. Counting a missing row as zero without a verified active/settlement record would conflate DNP, active with no stats, inactive, unsigned, and unavailable market.
+
+## Bounded reconstruction protocol for the next data gate
+
+1. Choose a decision time, preferably after the 90-minute inactive announcement, and fix the actual kickoff timestamp and timezone. Use immutable captures with source URL, retrieval time, source update time when present, and SHA256.
+2. Acquire weekly roster history for a sampled period and map `gsis_id` to the saved `player_id`; count unmatched and conflicting ID/team/position records. Audit status codes rather than treating `ACT` as game-day active.
+3. For the same games, independently transcribe or parse official gamebook active/inactive/DNP sections and join by ID or verified team/name mapping. Quantify active/no-stat, DNP/no-stat, inactive/with-stat, and zero-opportunity/with-stat for QB, RB, WR, and TE. Preserve original PDF URLs and avoid redistributing copyrighted gamebook text.
+4. Join snap counts or play participation to separate participation from mere designation. Record coverage gaps and delayed publication; these are **outcome-audit** inputs, not pregame features.
+5. If a free historical prop-menu archive cannot be independently verified, restrict any later experiment to a clearly named roster-active or gamebook-active population and make no claim about sportsbook opportunity or ROI. For genuine offered-prop evaluation, begin lawful prospective timestamped collection before kickoff.
+
+**Current status:** pregame rostered, active, participated, and prop-offered populations have not been measured across the sample. The official gamebook counterexample proves the stats-row cohort is incomplete for at least one type of active DNP. This blocks a defensible sportsbook-relevant retrospective cohort and selection-bias estimate.
