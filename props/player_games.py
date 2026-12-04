@@ -64,3 +64,37 @@ def old_cut_counts(player_stats: pd.DataFrame, schedules: pd.DataFrame) -> dict:
     p = player_stats[(player_stats["season_type"] == "REG") & in_cut(player_stats)]
     g = completed_reg_games(schedules)
     return {"regular_season_rows": int(len(p)), "completed_games": int(g[in_cut(g)]["game_id"].nunique())}
+
+
+LAG_STATS = ["passing_yards", "rushing_yards", "receiving_yards", "receptions", "targets", "carries",
+             "target_share", "offense_pct"]
+
+
+def add_snaps(pg: pd.DataFrame, snap_counts: pd.DataFrame, ids: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+    """Attach offense snaps via pfr_id -> gsis_id. Unmatched snap rows are counted; missing stays NaN."""
+    idmap = ids.dropna(subset=["gsis_id", "pfr_id"]).drop_duplicates("pfr_id")[["pfr_id", "gsis_id"]]
+    s = snap_counts.merge(idmap, left_on="pfr_player_id", right_on="pfr_id", how="left")
+    s = s.rename(columns={"gsis_id": "player_id"})[["game_id", "player_id", "offense_snaps", "offense_pct"]]
+    keys = pg[["game_id", "player_id"]].drop_duplicates()
+    hit = s.merge(keys, on=["game_id", "player_id"], how="left", indicator=True)["_merge"] == "both"
+    s = s[hit.values].drop_duplicates(["game_id", "player_id"], keep=False)
+    out = pg.drop(columns=["offense_snaps", "offense_pct"], errors="ignore").merge(
+        s, on=["game_id", "player_id"], how="left", validate="one_to_one")
+    report = {"snap_rows_unmatched": int((~hit).sum()),
+              "player_games_without_snaps": int(out["offense_pct"].isna().sum())}
+    return out, report
+
+
+def add_lagged_features(pg: pd.DataFrame, window: int = 5) -> pd.DataFrame:
+    """prior{window}_{stat}: mean of the player's previous `window` games (by date, across seasons).
+
+    The current game is never included (shift(1)). NaN stays NaN; byes are skipped naturally
+    because only played games have rows.
+    """
+    out = pg.sort_values(["gameday", "game_id", "player_id"]).reset_index(drop=True)
+    g = out.groupby("player_id", sort=False)
+    out["prior_games"] = g.cumcount()
+    for stat in LAG_STATS:
+        out[f"prior{window}_{stat}"] = g[stat].transform(
+            lambda z: z.shift(1).rolling(window, min_periods=1).mean())
+    return out
