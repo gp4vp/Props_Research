@@ -50,3 +50,10 @@ These rules are fixed now and are not changed after seeing results. 2023–2025 
 - **Bands:** 10-point bands of the Jeffreys estimate. A band with fewer than 100 legs is merged with its neighbour toward 50% until it has 100.
 - **Pass bar (per market, pooled 2023–25):** every band's actual hit rate within ±5 points of its average estimate, **and** Jeffreys Brier score lower than plain hit rate's on the same legs. Step 2a passes only if all four markets pass. Season and position splits are information only.
 - **If it fails:** nothing is tuned on 2023–25; report and stop.
+
+## 2026-12-04 — Step 2a result: baseline FAILS the pass bar; v0 NOT frozen
+Run once on code commit `c8d7b8a`, after the rules were pushed in `da993f9`. 54,548 legs (2023–25; 18,208 at 80%, 22,023 at 100%, 14,317 at 120% lines; 1,783 on zero-stat games).
+- **Beats the plain hit rate: yes, in all four markets** (Brier: passing 0.217 vs 0.223, rushing 0.242 vs 0.248, receiving 0.242 vs 0.246, receptions 0.229 vs 0.235).
+- **Bands within ±5 points: no, in all four markets.** Middle bands (30–60%) are mostly within 5 points. The edges are overconfident: estimates of 70%+ come true 10–22 points less often, and estimates under 20% come true 6–15 points more often. Worst gap: passing 16.0, rushing 18.7, receiving 22.1, receptions 21.0 points.
+- **Not a bug:** 3 legs re-computed by hand match exactly; average estimate ≈ actual rate in every market (e.g. receiving 44.7% vs 44.8%). Overconfidence is largest with 3–5 games of history (76% estimated vs 58% actual, receiving) but remains with 10+ games (76% vs 66%). The 100% line alone also fails (worst gaps 8.6–22.1), so the 3-line rule did not cause it.
+- **Per the pre-registration, nothing was tuned on 2023–25 and v0 is not frozen.** The next move is gp4vp's decision.
