@@ -123,3 +123,15 @@ def test_season_without_timestamps_is_missing_not_zero():
     inj = injuries([dict(week=4, gsis_id="t1", date_modified=pd.NaT)])
     out = ctx([leg("a", 4)], pg, inj).iloc[0]
     assert pd.isna(out.vacated_target_share) and pd.isna(out.vacated_carry_share)
+
+
+def test_vacated_share_not_multiplied_by_number_of_legs():
+    pg = []
+    for w in range(1, 4):
+        pg += [row("a", w), row("t1", w, target_share=0.2)]
+    pg += [row("a", 4)]
+    inj = injuries([dict(week=4, gsis_id="t1", date_modified=kick(4, 40))])
+    legs = [dict(leg("a", 4, market=m), line_pct=p) for m in ("receptions", "receiving_yards") for p in (80, 100, 120)]
+    out = ctx(legs, pg, inj)
+    assert len(out) == 6
+    assert np.allclose(out.vacated_target_share, 0.2)

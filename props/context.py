@@ -82,7 +82,9 @@ def add_context(legs: pd.DataFrame, pg: pd.DataFrame, injuries: pd.DataFrame,
 
     # (e) injuries: only Out statuses stamped before kickoff; seasons with no timestamps are missing
     vac, timed = _vacated(pg, injuries, schedules)
-    v = out[["season", "week", "team", "player_id"]].merge(vac, on=["season", "week", "team"], how="left")
+    # one row per player-game (not per leg), so a player's several legs don't multiply the sum
+    v = out[["season", "week", "team", "player_id"]].drop_duplicates().merge(
+        vac, on=["season", "week", "team"], how="left")
     v = v[v["out_id"] != v["player_id"]]
     sums = v.groupby(["season", "week", "team", "player_id"])[["t", "c"]].sum().reset_index()
     out = out.merge(sums, on=["season", "week", "team", "player_id"], how="left")
