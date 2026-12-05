@@ -42,9 +42,10 @@ def _minutes_to(w: pd.DataFrame, now: pd.Timestamp) -> pd.Series:
     return (w["kickoff_utc"] - now).dt.total_seconds() / 60
 
 
-def due_window(w: pd.DataFrame, now: pd.Timestamp, captured: set):
+def due_window(w: pd.DataFrame, now: pd.Timestamp, settled: set):
+    """The window to capture now: 75-120 min before kickoff with at least one game not yet settled."""
     mins = _minutes_to(w, now)
-    open_ = w["game_ids"].map(lambda ids: not set(ids) & captured)
+    open_ = w["game_ids"].map(lambda ids: not set(ids) <= settled)
     due = w[(mins >= DUE_FROM) & (mins <= DUE_TO) & open_]
     return None if due.empty else due.iloc[0]
 
@@ -60,7 +61,8 @@ def _match(event: dict, game: pd.Series) -> bool:
             and abs(pd.Timestamp(event["commence_time"]) - game.kickoff_utc) <= pd.Timedelta(hours=12))
 
 
-def capture(window: pd.Series, schedule: pd.DataFrame, api_key: str, get, out_dir: Path) -> dict:
+def capture(window: pd.Series, schedule: pd.DataFrame, api_key: str, get, out_dir: Path, skip=frozenset()) -> dict:
+    """Never raises after a paid call: returns what was captured, `complete`, and any `error` type."""
     out_dir = Path(out_dir)
     folder = out_dir / "odds" / window["window_id"]
     sch = schedule[schedule["game_id"].isin(window["game_ids"])].copy()
@@ -76,39 +78,49 @@ def capture(window: pd.Series, schedule: pd.DataFrame, api_key: str, get, out_di
                                 "remaining": int(resp.headers.get("x-requests-remaining", -1))}) + "\n")
         return used
 
+    attempted = [g for g in window["game_ids"] if g not in skip]
+    result = {"window_id": window["window_id"], "attempted": attempted, "captured": [], "unmapped_games": [],
+              "budget_stop": False, "complete": False, "error": None, "receipt_utc": {}}
     resp = get(f"{BASE}/events", params={"apiKey": api_key}, timeout=30)
     _ok(resp)
-    used = log("events", resp, 0)
+    try:
+        used = log("events", resp, 0)
+    except BudgetStop:            # no credit count: never make a paid call blind
+        return dict(result, budget_stop=True, complete=True, error="BudgetStop")
     events = resp.json()
-    mapped, unmapped = {}, []
-    for g in sch.itertuples(index=False):
+    mapped = {}
+    for g in sch[sch["game_id"].isin(attempted)].itertuples(index=False):
         hits = [e for e in events if _match(e, g)]
         if len(hits) == 1:
             mapped[g.game_id] = hits[0]["id"]
         else:
-            unmapped.append(g.game_id)
+            result["unmapped_games"].append(g.game_id)
 
-    result = {"window_id": window["window_id"], "captured": [], "unmapped_games": unmapped, "budget_stop": False,
-              "receipt_utc": {}}
     params = {"apiKey": api_key, "regions": "us", "bookmakers": "fanduel", "oddsFormat": "american"}
     calls = [(gid, f"{BASE}/events/{eid}/odds", PROP_MARKETS) for gid, eid in mapped.items()]
     if mapped:
         calls.append(("totals_spreads", f"{BASE}/odds", GAME_MARKETS))
-    for name, url, markets in calls:
-        cost = len(markets.split(","))
-        if used + cost > CREDIT_CAP:
-            result["budget_stop"] = True
-            break
-        p = dict(params, markets=markets)
-        if name == "totals_spreads":
-            p["eventIds"] = ",".join(mapped.values())
-        resp = get(url, params=p, timeout=30)
-        _ok(resp)
-        used = log(name, resp, int(resp.headers.get("x-requests-last", cost)))
-        folder.mkdir(parents=True, exist_ok=True)
-        (folder / f"{name}.json").write_text(json.dumps(resp.json()))
-        if name != "totals_spreads":
-            result["captured"].append(name)
-            result["receipt_utc"][name] = pd.Timestamp.now(tz="UTC").isoformat()
+    try:
+        for name, url, markets in calls:
+            cost = len(markets.split(","))
+            if used + cost > CREDIT_CAP:
+                result["budget_stop"] = True
+                break
+            p = dict(params, markets=markets)
+            if name == "totals_spreads":
+                p["eventIds"] = ",".join(mapped.values())
+            resp = get(url, params=p, timeout=30)
+            _ok(resp)
+            folder.mkdir(parents=True, exist_ok=True)       # save before anything else can fail: it is paid for
+            (folder / f"{name}.json").write_text(json.dumps(resp.json()))
+            if name != "totals_spreads":
+                result["captured"].append(name)
+                result["receipt_utc"][name] = pd.Timestamp.now(tz="UTC").isoformat()
+            used = log(name, resp, int(resp.headers.get("x-requests-last", cost)))
+        result["complete"] = True
+    except BudgetStop:
+        result.update(budget_stop=True, complete=True, error="BudgetStop")
+    except Exception as exc:  # noqa: BLE001 - record progress so a retry pays only for what is missing
+        result["error"] = type(exc).__name__
     result["credits_used_month"] = used
     return result

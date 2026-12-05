@@ -26,3 +26,18 @@ def test_weekly_sent_once_per_week(tmp_path):
     assert led.weekly_due(tue)
     led.add("runs", {"status": "weekly_sent", "week_key": led.week_key(tue)})
     assert not led.weekly_due(tue + pd.Timedelta(hours=2))
+
+
+def test_settled_games_count_only_finished_attempts(tmp_path):
+    led = Ledger(tmp_path)
+    led.add("captures", {"window_id": "w1", "attempted": ["g1", "g2"], "captured": ["g1"], "complete": False})
+    assert led.settled_games() == {"g1"}                      # crashed: g2 still to capture
+    led.add("captures", {"window_id": "w1", "attempted": ["g2"], "captured": [], "complete": True})
+    assert led.settled_games() == {"g1", "g2"}                # finished (g2 unmapped): settled, no retries
+
+
+def test_error_status_does_not_count_as_done(tmp_path):
+    led = Ledger(tmp_path)
+    led.add("captures", {"window_id": "w1", "attempted": ["g1"], "captured": ["g1"], "complete": True})
+    led.add("runs", {"window_id": "w1", "status": "error", "error": "HTTPError"})
+    assert led.pending_windows() == ["w1"]

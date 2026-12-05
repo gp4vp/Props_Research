@@ -1,23 +1,38 @@
 # STATUS — NFL Props Research Tool
 
-**Updated:** 2026-12-04
+**Updated:** 2026-12-04 (night)
 
-**Where we are:** Steps 1, 2 and 3 are done. **Step 3 verdict: NO-GO (unclear).** On real FanDuel prices for 27 saved games, frozen v1 picked 176 legs and hit 48.3% against an implied 50.0%: edge −1.7 points (95% range −8.7 to +6.0), −$16.33 on $1 flat bets. The simple LinesMate rule did better (+5.3 points). By the pre-registered rule, **we stop and rethink before Step 4.** Step 4 is not started. Full numbers are in DECISIONS.md, "Step 3 result".
+**Where we are:** Step 3 was NO-GO (unclear). gp4vp chose a free, paper-only live test through Week 18 (Step 5, built small; Step 4's email and pick log are folded in). **The Step 5 code is built and tested. It goes live once gp4vp finishes the setup checklist (`docs/SETUP_CHECKLIST.md`).** Target: the first capture before the Sunday Dec 6, 1pm ET window (Week 13). If setup isn't done in time, the next window is picked up automatically.
 
-**What exists now:**
-- `scripts/refresh_data.py` pulls nflverse 2022–2026 and builds `data/processed/player_games.parquet` (every predictor lagged to before kickoff). Data files are rebuilt by re-running; they are not in git.
-- `scripts/odds_check.py`: one-call FanDuel props check. 1 of 500 credits used this month (Step 3 used none).
-- Step 2: `scripts/backtest_2a.py`, `backtest_2a_redo.py`, `backtest_2b.py`; frozen v1 model in `models/v1.json`.
-- Step 3: `props/fanduel.py` (load saved lines, de-vig, exact name match), `props/realprice.py` (estimates, picks, baselines, grading, bootstrap), `scripts/step3_real_price.py` (writes `data/processed/step3_results.json` and `step3_legs.csv`).
-- The saved Phase 1D.2 odds files (28 games, checksums verified) are in `reference/old-codex/outputs/phase1d2/`.
-- 89 automated tests, including leakage tests proven to catch a deliberate leak.
+**How it runs (GitHub Actions, free, laptop can be off):**
+- Every 15 minutes in game hours it checks the nflverse schedule. When a kickoff window is 75–120 minutes away and not yet captured, it:
+  - saves the FanDuel lines (3 credits per game, plus 2 per window for total and spread);
+  - logs picks for v1, v0-candidate, the LinesMate rule and the Favorites rule (same number of legs each);
+  - emails 3–5 v1 legs and a parlay, marked "PAPER PICKS - DO NOT BET".
+- It grades every day at 6:17am ET from nflverse, and emails a weekly summary on Tuesday at 4:17pm ET.
+- Everything is committed to `logs/` in the repo:
+  - `picks.csv`: every pick and its grade;
+  - `summary.json`: the running table and the stop-rule check;
+  - `credits.jsonl`: every API call and its cost;
+  - `captures.jsonl` and `runs.jsonl`: what ran and when;
+  - `odds/`: the saved lines.
+- Credit cap: a paid call is skipped if it would take the month past 400. December estimate is ~230; 1 used so far.
 
-**Plan in one line:** 1 Data refresh ✅ → 2 Calibration backtest ✅ (v1 frozen, misses ±5 bar in 3 of 4 markets) → 3 Real-price test ✅ **NO-GO** → 4 Email + pick log (on hold) → 5 Live paper run (on hold).
+**Stop rule (pre-registered):** after Week 18, GO only if a strategy's pooled edge is ≥ 3 points with its whole 95% range above 0. Otherwise close the project.
 
-**Decisions made:** see DECISIONS.md. Step 3 was pre-registered (`8bdd502`) and run once (`3b82571`); no tuning.
+**What exists:**
+- Live code: `props/live_odds.py`, `live_picks.py`, `live_grade.py`, `live_state.py`, `mailer.py`, `live_run.py`.
+- Scripts: `scripts/live_run.py`, `scripts/live_grade.py`.
+- Workflow: `.github/workflows/live.yml`.
+- Earlier steps: data refresh, the Step 2 backtests, frozen v1 (`models/v1.json`), and the Step 3 real-price test.
+- 122 automated tests.
 
-**Still needed from gp4vp:**
-1. **How to rethink after the NO-GO.** Options to discuss: the model as it stands has no edge on real prices; the only lead is that the LinesMate rule did well in receiving (not pre-registered, 27 games, so a lead only). Any new idea needs fresh, unseen games to test it.
-2. Later decisions (only if we continue): where the live run lives, email method.
+**Still needed from gp4vp:** the setup checklist in `docs/SETUP_CHECKLIST.md` (about 15 minutes):
+1. Give GitHub permission for workflow files.
+2. Make a Gmail app password.
+3. Add 4 secrets in GitHub.
+4. Press "Run workflow" once to get the test email.
 
-**Next:** Rethink session with gp4vp. Do not start Step 4 until he decides.
+**Weekly (about 5 minutes):** check that the emails arrived and skim the Tuesday summary.
+
+**Next:** go live; the final read after Week 18 is graded (around Jan 12).

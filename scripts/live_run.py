@@ -10,5 +10,6 @@ if __name__ == "__main__":
     try:
         print(json.dumps(run_windows(), default=str))
     except Exception as exc:  # a traceback could show a request URL (with the key)
-        print(f"LIVE RUN FAILED: {type(exc).__name__}")
+        # Our own RuntimeError messages never contain URLs or secrets; other errors print the type only.
+        print(f"LIVE RUN FAILED: {type(exc).__name__}: {exc if type(exc) is RuntimeError else ''}")
         sys.exit(2)

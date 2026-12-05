@@ -28,6 +28,15 @@ class Ledger:
     def captured_games(self) -> set:
         return {g for r in self.read("captures") for g in r.get("captured", [])}
 
+    def settled_games(self) -> set:
+        """Captured games, plus every game of an attempt that finished (unmapped or budget-stopped: no retry)."""
+        out = set()
+        for r in self.read("captures"):
+            out |= set(r.get("captured", []))
+            if r.get("complete"):
+                out |= set(r.get("attempted", []))
+        return out
+
     def pending_windows(self) -> list[str]:
         done = {r["window_id"] for r in self.read("runs") if r.get("status") in DONE}
         seen = []

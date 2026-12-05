@@ -112,9 +112,43 @@ def test_budget_stop_before_passing_400(tmp_path):
 
 
 def test_missing_credit_header_stops(tmp_path):
-    get, _ = fake_get(header=False)
-    with pytest.raises(BudgetStop):
-        capture(window0(), SCHED, KEY, get, tmp_path)
+    get, state = fake_get(header=False)
+    out = capture(window0(), SCHED, KEY, get, tmp_path)
+    assert out["budget_stop"] is True and out["complete"] is True
+    assert all(u.endswith("/events") for u, _ in state["calls"])  # no paid call without a credit count
+
+
+def test_missing_header_on_paid_call_stops_and_records(tmp_path):
+    get, state = fake_get()
+    def flaky(url, params=None, timeout=None):
+        r = get(url, params, timeout)
+        if "/events/" in url:
+            r.headers = {}
+        return r
+    out = capture(window0(), SCHED, KEY, flaky, tmp_path)
+    assert out["budget_stop"] is True and out["complete"] is True and out["captured"] == ["2026_13_KC_DEN"]
+
+
+EV4 = EVENTS + [{"id": "e2", "home_team": "San Francisco 49ers", "away_team": "Los Angeles Rams",
+                 "commence_time": "2026-12-06T21:05:00Z"},
+                {"id": "e3", "home_team": "Dallas Cowboys", "away_team": "New York Giants",
+                 "commence_time": "2026-12-06T21:25:00Z"}]
+
+
+def test_crash_midway_records_progress_and_retry_pays_only_missing(tmp_path):
+    get, state = fake_get(events=EV4)
+    def crash_second(url, params=None, timeout=None):
+        if "/events/e3/" in url:
+            raise ConnectionError("network down")
+        return get(url, params, timeout)
+    w4 = windows(SCHED).iloc[1]
+    out = capture(w4, SCHED, KEY, crash_second, tmp_path)
+    assert out["captured"] == ["2026_13_LA_SF"] and out["complete"] is False and out["error"] == "ConnectionError"
+    state["calls"].clear()
+    again = capture(w4, SCHED, KEY, get, tmp_path, skip=set(out["captured"]))
+    paid = [u for u, _ in state["calls"] if not u.endswith("/events")]
+    assert again["captured"] == ["2026_13_NYG_DAL"] and again["complete"] is True
+    assert not any("/events/e2/" in u for u in paid)
 
 
 def test_credits_logged_and_no_key_saved(tmp_path):
@@ -125,3 +159,9 @@ def test_credits_logged_and_no_key_saved(tmp_path):
     for f in tmp_path.rglob("*"):
         if f.is_file():
             assert KEY not in f.read_text()
+
+
+def test_partly_captured_window_still_due():
+    w = windows(SCHED)
+    assert due_window(w, at("2026-12-06T19:30"), {"2026_13_LA_SF"}).window_id == "2026-12-06_1605"
+    assert due_window(w, at("2026-12-06T19:30"), {"2026_13_LA_SF", "2026_13_NYG_DAL"}) is None

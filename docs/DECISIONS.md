@@ -164,3 +164,12 @@ Step 3 was NO-GO (unclear). gp4vp chose a free, paper-only live test instead of 
 8. **Stop rule (after Week 18 is graded):** **GO only if a strategy's pooled edge is ≥ 3 points and its 95% bootstrap range lies entirely above 0. Otherwise close the project.**
    - Per-market results are reported but cannot trigger GO.
    - With four strategies there are four chances to pass by luck; the final report will say so.
+- **Step 5 build, independent review (opus, 2026-12-04): "not ready" → fixed before going live** (each fix test-first, suite 128 passed):
+  1. *Critical:* a crash during capture lost the record, so the next run paid for the window again. Fixed: each paid response is saved and recorded as it arrives, and a retry pays only for missing games (`test_crash_midway_records_progress_and_retry_pays_only_missing`).
+  2. *Critical:* a missing credit count crashed the run after paying, and the next run paid again. Fixed: it now stops and records `budget_stop` (`test_missing_header_on_paid_call_stops_and_records`).
+  3. *Important:* a failed log push showed as success. Fixed: the run fails visibly.
+  4. *Important:* Saturday night had only 2 capture tries. Fixed: the cron now covers it; every remaining window (30) gets at least 3 tries, checked by simulating the crons against the real schedule.
+  5. *Important:* GitHub Actions minutes. The repo is private, so 2,000 free minutes a month. Capture hours were cut to 16:00–00:59 UTC: about 180 runs a week, ~800–1,000 minutes a month (estimate, to be checked after the first weekend).
+  6. *Minor:* a failed data download or email is now recorded as `error` and retried free until kickoff (`test_failed_data_load_is_recorded_and_never_paid_twice`).
+  7. *Ruling:* v0-candidate can log fewer than N legs if fewer of its own picks qualify (rule 5: "same rule, top N"). Its legs are never padded.
+  8. *Minor:* the error messages now say clearly when a secret is missing.

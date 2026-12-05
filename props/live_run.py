@@ -68,41 +68,60 @@ def run_windows(now=None, env=None, get=None, logs: Path = ROOT / "logs", schedu
         if led.mark_missed(m.window_id):
             report.append({"window_id": m.window_id, "status": "missed"})
 
-    due = due_window(w, now, led.captured_games())
+    errors = []
+    due = due_window(w, now, led.settled_games())
     if due is not None:
-        cap = capture(due, schedule, _api_key(env), get, logs)
+        cap = capture(due, schedule, _api_key(env), get, logs, skip=led.settled_games())
         led.add("captures", cap)
-        if not cap["captured"]:
+        if cap["error"] and not cap["budget_stop"]:
+            led.add("runs", {"window_id": due["window_id"], "status": "capture_error", "error": cap["error"]})
+            errors.append(cap["error"])
+        elif not cap["captured"] and not set(due["game_ids"]) & led.captured_games():
             status = "budget_stop" if cap["budget_stop"] else "no_lines"
             led.add("runs", {"window_id": due["window_id"], "status": status, "unmapped": cap["unmapped_games"]})
             report.append({"window_id": due["window_id"], "status": status})
 
-    pending = [p for p in led.pending_windows() if p in set(w["window_id"])]
-    pending = [p for p in pending if w.set_index("window_id").at[p, "kickoff_utc"] > now]  # never after kickoff
-    if not pending:
-        return report
-    pg_all, rosters = data_loader()
+    wi, settled = w.set_index("window_id"), led.settled_games()
+    pending = [p for p in led.pending_windows() if p in wi.index and wi.at[p, "kickoff_utc"] > now  # never after kickoff
+               and set(wi.at[p, "game_ids"]) <= settled]                                          # capture finished
+    if pending:
+        try:
+            pg_all, rosters = data_loader()
+        except Exception as exc:  # noqa: BLE001 - record it; the next run retries (no credits) until kickoff
+            for wid in pending:
+                led.add("runs", {"window_id": wid, "status": "error", "error": type(exc).__name__})
+            raise RuntimeError(f"data load failed: {type(exc).__name__}") from None
     for wid in pending:
-        win = w.set_index("window_id").loc[wid].copy()
-        win["window_id"] = wid
-        folder = logs / "odds" / wid
-        responses = {f.stem: json.loads(f.read_text()) for f in sorted(folder.glob("*.json"))
-                     if f.stem != "totals_spreads"}
-        picks = build_picks(win, responses, pg_all, rosters, schedule, model)
-        append_log(picks, logs / "picks.csv")
-        log = grade_open(_read_log(logs), pg_all)
-        table = running_table(log)
-        _write_summary(logs, log, table)
-        v1 = picks[picks["strategy"] == "v1"]
-        legs, parlay = email_legs(v1) if len(v1) else (v1.assign(reason=[]), None)
-        send(window_email(win, legs, parlay, {k: v for k, v in table.items() if k == "v1"}), env,
-             outbox=logs / "outbox")
-        status = "emailed" if len(v1) else "nothing_qualified"
-        mr = picks.attrs.get("match_report", {})
-        led.add("runs", {"window_id": wid, "status": status, "v1_legs": len(v1), "emailed_legs": len(legs),
-                         "unmatched": mr.get("unmatched"), "ambiguous": mr.get("ambiguous")})
-        report.append({"window_id": wid, "status": status, "v1_legs": len(v1)})
+        try:
+            report.append(_finish_window(wid, wi, logs, led, env, schedule, model, pg_all, rosters))
+        except Exception as exc:  # noqa: BLE001
+            led.add("runs", {"window_id": wid, "status": "error", "error": type(exc).__name__})
+            errors.append(type(exc).__name__)
+    if errors:
+        raise RuntimeError(f"run finished with errors: {errors}")
     return report
+
+
+def _finish_window(wid, wi, logs, led, env, schedule, model, pg_all, rosters) -> dict:
+    win = wi.loc[wid].copy()
+    win["window_id"] = wid
+    folder = logs / "odds" / wid
+    responses = {f.stem: json.loads(f.read_text()) for f in sorted(folder.glob("*.json"))
+                 if f.stem != "totals_spreads"}
+    picks = build_picks(win, responses, pg_all, rosters, schedule, model)
+    append_log(picks, logs / "picks.csv")
+    log = grade_open(_read_log(logs), pg_all)
+    table = running_table(log)
+    _write_summary(logs, log, table)
+    v1 = picks[picks["strategy"] == "v1"]
+    legs, parlay = email_legs(v1) if len(v1) else (v1.assign(reason=[]), None)
+    send(window_email(win, legs, parlay, {k: v for k, v in table.items() if k == "v1"}), env,
+         outbox=logs / "outbox")
+    status = "emailed" if len(v1) else "nothing_qualified"
+    mr = picks.attrs.get("match_report", {})
+    led.add("runs", {"window_id": wid, "status": status, "v1_legs": len(v1), "emailed_legs": len(legs),
+                     "unmatched": mr.get("unmatched"), "ambiguous": mr.get("ambiguous")})
+    return {"window_id": wid, "status": status, "v1_legs": len(v1)}
 
 
 def grade_and_summarise(now=None, env=None, logs: Path = ROOT / "logs", data_loader=load_data,
