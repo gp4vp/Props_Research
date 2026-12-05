@@ -4,7 +4,7 @@ Picks and the Tuesday summary arrive as **GitHub issues** in the Props_Research 
 
 Claude does everything else: pushes the schedule file, runs the test, and checks it worked.
 
-## 1. Let GitHub accept the schedule file (1 minute)
+## 1. Let GitHub accept the schedule file (1 minute) — DONE 2026-12-05
 Claude starts this and gives you a one-time code.
 1. Open https://github.com/login/device
 2. Enter the code Claude gave you, then click **Continue** and **Authorize**.
@@ -14,7 +14,8 @@ Claude starts this and gives you a one-time code.
 Claude is not allowed to handle API keys itself, even from the `.env` file, so this one is yours. It copies the key from `.env` into GitHub without showing it on screen.
 1. Open the **Terminal** app (Cmd + Space, type "Terminal", press Enter).
 2. Paste this whole line and press Enter:
-   `cd ~/"iCloud Drive (Archive)/Documents/nfl-props-tool" && gh secret set ODDS_API_KEY --repo gp4vp/Props_Research --body "$(grep '^ODDS_API_KEY=' .env | cut -d= -f2-)"`
+   `cd ~/Documents/nfl-props-tool && ~/.local/bin/gh secret set ODDS_API_KEY --repo gp4vp/Props_Research --body "$(grep '^ODDS_API_KEY=' .env | cut -d= -f2-)"`
+   (gh lives at `~/.local/bin/gh`, which isn't on Terminal's PATH, so the full path is used.)
 3. You should see "✓ Set Actions secret ODDS_API_KEY". Tell Claude.
 
 ## Every week (about 5 minutes)

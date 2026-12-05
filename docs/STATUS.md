@@ -27,7 +27,9 @@
 - Earlier steps: data refresh, the Step 2 backtests, frozen v1 (`models/v1.json`), and the Step 3 real-price test.
 - 129 automated tests.
 
-**Still needed from gp4vp:** `docs/SETUP_CHECKLIST.md` (about 3 minutes): authorize GitHub workflow permission with a one-time code, and paste one command that stores the Odds API key as a GitHub secret. Claude then pushes the schedule, runs the test and checks that the test issue appears.
+**Live status (2026-12-05 01:28 UTC):** the schedule is pushed and active. The test run passed (green) and created issue #2, which @-mentions gp4vp. The first test run created issue #1 but failed at the log-save step (no `logs/` folder yet); that is fixed in `8f87fb8`.
+
+**Still needed from gp4vp:** the `ODDS_API_KEY` secret is **not set yet** (`gh secret list` is empty). Paste the one command in `docs/SETUP_CHECKLIST.md` step 2 (gh is at `~/.local/bin/gh`). Without it, Sunday's capture fails safely: no credits are spent, and the failure is recorded in the logs.
 
 **Weekly (about 5 minutes):** check that the picks issues appeared and skim the Tuesday summary issue.
 
