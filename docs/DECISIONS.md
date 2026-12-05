@@ -173,3 +173,7 @@ Step 3 was NO-GO (unclear). gp4vp chose a free, paper-only live test instead of 
   6. *Minor:* a failed data download or email is now recorded as `error` and retried free until kickoff (`test_failed_data_load_is_recorded_and_never_paid_twice`).
   7. *Ruling:* v0-candidate can log fewer than N legs if fewer of its own picks qualify (rule 5: "same rule, top N"). Its legs are never padded.
   8. *Minor:* the error messages now say clearly when a secret is missing.
+- **Delivery changed (gp4vp, 2026-12-04, before going live): GitHub issues instead of Gmail.**
+  - Picks and the Tuesday summary are posted as issues in the repo that @-mention gp4vp. They are created with the Action's built-in token (`issues: write`).
+  - All Gmail code and the GMAIL_* / EMAIL_TO secrets are removed. The only secret is ODDS_API_KEY.
+  - The content is unchanged (rule 6). Log field names such as `emailed` now mean "delivered".

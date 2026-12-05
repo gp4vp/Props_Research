@@ -8,8 +8,8 @@
 - Every 15 minutes in game hours it checks the nflverse schedule. When a kickoff window is 75–120 minutes away and not yet captured, it:
   - saves the FanDuel lines (3 credits per game, plus 2 per window for total and spread);
   - logs picks for v1, v0-candidate, the LinesMate rule and the Favorites rule (same number of legs each);
-  - emails 3–5 v1 legs and a parlay, marked "PAPER PICKS - DO NOT BET".
-- It grades every day at 6:17am ET from nflverse, and emails a weekly summary on Tuesday at 4:17pm ET.
+  - posts 3–5 v1 legs and a parlay as a **GitHub issue** that @-mentions gp4vp, marked "PAPER PICKS - DO NOT BET".
+- It grades every day at 6:17am ET from nflverse, and posts the weekly summary issue on Tuesday at 4:17pm ET.
 - Everything is committed to `logs/` in the repo:
   - `picks.csv`: every pick and its grade;
   - `summary.json`: the running table and the stop-rule check;
@@ -21,18 +21,14 @@
 **Stop rule (pre-registered):** after Week 18, GO only if a strategy's pooled edge is ≥ 3 points with its whole 95% range above 0. Otherwise close the project.
 
 **What exists:**
-- Live code: `props/live_odds.py`, `live_picks.py`, `live_grade.py`, `live_state.py`, `mailer.py`, `live_run.py`.
+- Live code: `props/live_odds.py`, `live_picks.py`, `live_grade.py`, `live_state.py`, `notify.py`, `live_run.py`.
 - Scripts: `scripts/live_run.py`, `scripts/live_grade.py`.
 - Workflow: `.github/workflows/live.yml`.
 - Earlier steps: data refresh, the Step 2 backtests, frozen v1 (`models/v1.json`), and the Step 3 real-price test.
 - 122 automated tests.
 
-**Still needed from gp4vp:** the setup checklist in `docs/SETUP_CHECKLIST.md` (about 15 minutes):
-1. Give GitHub permission for workflow files.
-2. Make a Gmail app password.
-3. Add 4 secrets in GitHub.
-4. Press "Run workflow" once to get the test email.
+**Still needed from gp4vp:** `docs/SETUP_CHECKLIST.md` (about 3 minutes): authorize GitHub workflow permission with a one-time code, and paste one command that stores the Odds API key as a GitHub secret. Claude then pushes the schedule, runs the test and checks that the test issue appears.
 
-**Weekly (about 5 minutes):** check that the emails arrived and skim the Tuesday summary.
+**Weekly (about 5 minutes):** check that the picks issues appeared and skim the Tuesday summary issue.
 
 **Next:** go live; the final read after Week 18 is graded (around Jan 12).

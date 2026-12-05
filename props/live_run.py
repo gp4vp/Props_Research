@@ -1,4 +1,4 @@
-"""Step 5 runner: capture the due window, pick, log, email; and the daily grader + Tuesday summary.
+"""Step 5 runner: capture the due window, pick, log, post a GitHub issue; and the daily grader + Tuesday summary.
 
 Safe to run as often as the schedule likes: every step checks the ledger in logs/ first.
 """
@@ -12,7 +12,7 @@ from props.live_grade import grade_open, running_table, stop_rule
 from props.live_odds import capture, due_window, missed_windows, windows
 from props.live_picks import COLS, append_log, build_picks, email_legs
 from props.live_state import Ledger
-from props.mailer import send, weekly_email, window_email
+from props.notify import post_issue, weekly_note, window_note
 
 ROOT = Path(__file__).resolve().parents[1]
 START = pd.Timestamp("2026-12-06", tz="UTC")       # first live window (Week 13 Sunday)
@@ -115,11 +115,11 @@ def _finish_window(wid, wi, logs, led, env, schedule, model, pg_all, rosters) ->
     _write_summary(logs, log, table)
     v1 = picks[picks["strategy"] == "v1"]
     legs, parlay = email_legs(v1) if len(v1) else (v1.assign(reason=[]), None)
-    send(window_email(win, legs, parlay, {k: v for k, v in table.items() if k == "v1"}), env,
-         outbox=logs / "outbox")
-    status = "emailed" if len(v1) else "nothing_qualified"
+    url = post_issue(window_note(win, legs, parlay, {k: v for k, v in table.items() if k == "v1"}), env,
+                     outbox=logs / "outbox")
+    status = "emailed" if len(v1) else "nothing_qualified"   # "emailed" = delivered (as a GitHub issue)
     mr = picks.attrs.get("match_report", {})
-    led.add("runs", {"window_id": wid, "status": status, "v1_legs": len(v1), "emailed_legs": len(legs),
+    led.add("runs", {"window_id": wid, "status": status, "v1_legs": len(v1), "emailed_legs": len(legs), "issue": str(url),
                      "unmatched": mr.get("unmatched"), "ambiguous": mr.get("ambiguous")})
     return {"window_id": wid, "status": status, "v1_legs": len(v1)}
 
@@ -140,7 +140,7 @@ def grade_and_summarise(now=None, env=None, logs: Path = ROOT / "logs", data_loa
     _write_summary(logs, log, table)
     out = {"graded_now": int(log["result"].notna().sum() - before), "open": int(log["result"].isna().sum())}
     if weekly and led.weekly_due(now):
-        send(weekly_email(table, stop_rule(table)), env, outbox=logs / "outbox")
+        post_issue(weekly_note(table, stop_rule(table)), env, outbox=logs / "outbox")
         led.add("runs", {"status": "weekly_sent", "week_key": led.week_key(now)})
         out["weekly_sent"] = True
     return out
