@@ -140,3 +140,27 @@ Run once on code commit `3b82571`, after the pre-registration was pushed in `8bd
   2. *Favorites tie-break:* 95.7% of sides are priced −113/−113, so this baseline is mostly decided by tie-breaks. The code broke remaining ties by market, line and then side, so Over came first and 162 of 176 legs are Overs. If ties went to the Under, favorites would read **+3.4**, still below LinesMate. The verdict holds either way.
   - Future tests must state both rules exactly in the pre-registration.
 - **Minor, noted:** Cody White (BUF–LV) has no snap data in 2026, so his role nudge is skipped for the missing feature, as the rule says. He played and was graded normally. Kyle Juszczyk is RB on the roster and FB in player_games; the roster position is used, as the rules allow.
+
+## 2026-12-04 — Step 5 pre-registration: live paper run, Week 13 (Dec 6) through Week 18 (approved by gp4vp; pushed before the first live capture)
+Step 3 was NO-GO (unclear). gp4vp chose a free, paper-only live test instead of a rethink session. PLAN Steps 4 and 5 are built together, small. Plan: `docs/superpowers/plans/2026-12-04-step5-live-paper-run.md`. Never bet, never spend money.
+1. **Windows:** regular-season games grouped by start date and time (ET) from the nflverse schedule, re-read every run (Week 18 times are TBD). Sunday 16:05 and 16:25 are one "Sun 4pm" window. Christmas Friday and Saturday windows count like any other.
+2. **Capture:** once per window, when the first kickoff is 75–120 minutes away (target 90; gp4vp's choice over the spec's 80). Saved: FanDuel passing/rushing/receiving yards over/unders per game, plus one game total + spread call per window. A missed window is logged as missed, never back-filled.
+3. **Credit cap:** the Odds API's own monthly count (`x-requests-used`) is read on every call. A paid call is skipped and logged `budget_stop` if it would take the month past **400** (stricter than the project's 450). A missing count is treated as a stop, never as zero. Expected ~230 credits in December, ~115 in January.
+4. **Candidates:** exactly as Step 3. Proportional de-vig; exact name match against the latest 2026 weekly roster at or before that week; passing QB, rushing QB/RB, receiving RB/WR/TE; ≥3 earlier 2026 games. Frozen v1 and v0-candidate, no tuning.
+5. **Four strategies per window, max one leg per player per window** (this settles the Step 3 ambiguity):
+   - **v1:** value ≥ 5 points and chance ≥ 40% → N legs.
+   - **v0-candidate:** same rule, top N by value.
+   - **LinesMate rule:** best last-10 hit rate, top N; ties → shorter price, then name.
+   - **Favorites rule:** shortest price, top N; ties → **Under**, then name (fixes Step 3's Over tilt).
+   - All four use v1's N. N = 0 → the window logs "nothing qualified". Each pick logs price, our chance, implied chance and edge.
+6. **Email per window:** "PAPER PICKS - DO NOT BET" in the subject and body.
+   - v1's top 3–5 legs by value; if fewer qualify, it sends fewer and says so.
+   - One 2–3 leg parlay from those legs: different games where possible, never opposing legs in one game.
+   - A one-line reason per leg, built from the data.
+   - A weekly grade summary on Tuesday.
+7. **Grading:** per leg, never per parlay. Rules as Step 3: a push is excluded from the hit rate with the stake returned; a player who didn't play is void; 0 offensive snaps is excluded.
+   - **Every logged leg counts, not only the emailed ones.**
+   - Running table per strategy, pooled and per market: legs, hit rate, average implied chance, edge, 95% bootstrap range by game (2,000 reps, seed 20261204), $1 P/L.
+8. **Stop rule (after Week 18 is graded):** **GO only if a strategy's pooled edge is ≥ 3 points and its 95% bootstrap range lies entirely above 0. Otherwise close the project.**
+   - Per-market results are reported but cannot trigger GO.
+   - With four strategies there are four chances to pass by luck; the final report will say so.
