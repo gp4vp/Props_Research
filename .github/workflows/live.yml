@@ -68,6 +68,7 @@ jobs:
         run: |
           git config user.name "props-bot"
           git config user.email "props-bot@users.noreply.github.com"
+          if [ ! -d logs ]; then echo "no logs folder yet"; exit 0; fi
           git add logs
           if git diff --cached --quiet; then echo "no log changes"; exit 0; fi
           git commit -m "logs: ${{ steps.t.outputs.task }} $(date -u +%Y-%m-%dT%H:%MZ)"
