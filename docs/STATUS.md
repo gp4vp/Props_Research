@@ -2,7 +2,7 @@
 
 **Updated:** 2026-12-04 (night)
 
-**Where we are:** Step 3 was NO-GO (unclear). gp4vp chose a free, paper-only live test through Week 18 (Step 5, built small; Step 4's email and pick log are folded in). **The Step 5 code is built and tested. It goes live once gp4vp finishes the setup checklist (`docs/SETUP_CHECKLIST.md`).** Target: the first capture before the Sunday Dec 6, 1pm ET window (Week 13). If setup isn't done in time, the next window is picked up automatically.
+**Where we are:** Step 3 was NO-GO (unclear). gp4vp chose a free, paper-only live test through Week 18 (Step 5, built small; Step 4's delivery and pick log are folded in). **The Step 5 code is built and tested. It goes live once gp4vp finishes the setup checklist (`docs/SETUP_CHECKLIST.md`).** Target: the first capture before the Sunday Dec 6, 1pm ET window (Week 13). If setup isn't done in time, the next window is picked up automatically.
 
 **How it runs (GitHub Actions, free, laptop can be off):**
 - Every 15 minutes in game hours it checks the nflverse schedule. When a kickoff window is 75–120 minutes away and not yet captured, it:
@@ -25,7 +25,7 @@
 - Scripts: `scripts/live_run.py`, `scripts/live_grade.py`.
 - Workflow: `.github/workflows/live.yml`.
 - Earlier steps: data refresh, the Step 2 backtests, frozen v1 (`models/v1.json`), and the Step 3 real-price test.
-- 122 automated tests.
+- 129 automated tests.
 
 **Still needed from gp4vp:** `docs/SETUP_CHECKLIST.md` (about 3 minutes): authorize GitHub workflow permission with a one-time code, and paste one command that stores the Odds API key as a GitHub secret. Claude then pushes the schedule, runs the test and checks that the test issue appears.
 

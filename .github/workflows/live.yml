@@ -1,0 +1,75 @@
+# Step 5 live paper run. PAPER PICKS - DO NOT BET. Picks arrive as GitHub issues mentioning @gp4vp.
+# Only secret: ODDS_API_KEY. Issues use the built-in token (github.token), passed via env.
+name: live paper run
+
+on:
+  schedule:
+    - cron: "*/15 16-23 * * 0,1,4,5,6"   # capture checks, game days (UTC); a window is captured 75-120 min before kickoff
+    - cron: "*/15 0 * * 0,1,2,5,6"        # late-evening ET captures (Sat/Sun/Mon/Thu night games)
+    - cron: "17 11 * * *"                 # daily grading, 6:17am ET
+    - cron: "17 21 * * 2"                 # Tuesday 4:17pm ET: grading + weekly summary issue
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "What to run"
+        type: choice
+        options: [run, grade, weekly, test-issue]
+        default: test-issue
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: live-paper-run
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync
+
+      - name: Choose task
+        id: t
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "task=${{ inputs.task }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "17 11 * * *" ]; then echo "task=grade" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "17 21 * * 2" ]; then echo "task=weekly" >> "$GITHUB_OUTPUT"
+          else echo "task=run" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Capture, pick and post the picks issue (if a window is due)
+        if: steps.t.outputs.task == 'run'
+        run: uv run python scripts/live_run.py
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Grade (and weekly summary)
+        if: steps.t.outputs.task == 'grade' || steps.t.outputs.task == 'weekly'
+        run: uv run python scripts/live_grade.py ${{ steps.t.outputs.task == 'weekly' && '--weekly' || '' }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Test issue
+        if: steps.t.outputs.task == 'test-issue'
+        run: uv run python scripts/live_grade.py --test-issue
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      # Always save the logs, even if a later step failed, so a captured window is never paid for twice.
+      - name: Commit logs
+        if: always()
+        run: |
+          git config user.name "props-bot"
+          git config user.email "props-bot@users.noreply.github.com"
+          git add logs
+          if git diff --cached --quiet; then echo "no log changes"; exit 0; fi
+          git commit -m "logs: ${{ steps.t.outputs.task }} $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do if git pull --rebase -q && git push -q; then exit 0; fi; sleep 5; done
+          echo "could not push logs"; exit 1
