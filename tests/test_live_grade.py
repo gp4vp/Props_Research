@@ -52,3 +52,10 @@ def test_stop_rule_needs_3_points_and_range_above_zero():
              "c": {"pooled": {"edge": .029, "edge_range": [.001, .05]}}}
     assert stop_rule(table) == {"passing": ["a"], "verdict": "GO"}
     assert stop_rule({"b": table["b"]})["verdict"] == "CLOSE"
+
+
+def test_grades_log_read_back_from_csv(tmp_path):
+    p = tmp_path / "picks.csv"
+    pd.DataFrame([log_row("a", "g1")]).assign(result=np.nan, actual=np.nan, pnl=np.nan, graded_utc=np.nan).to_csv(p, index=False)
+    out = grade_open(pd.read_csv(p), pd.DataFrame([pg_row("a", "g1", 70)]))
+    assert out.iloc[0].result == "win"

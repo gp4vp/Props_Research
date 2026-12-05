@@ -10,3 +10,4 @@ data/raw/
 .claude/settings.local.json
 data/processed/
 .superpowers/
+logs/outbox/

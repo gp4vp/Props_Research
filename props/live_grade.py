@@ -14,8 +14,7 @@ def grade_open(log: pd.DataFrame, pg_all: pd.DataFrame) -> pd.DataFrame:
     """Grade only ungraded picks whose game has published stats. Graded picks are never re-graded."""
     log = log.copy()
     for c in ["actual", "result", "pnl", "graded_utc"]:
-        if c not in log:
-            log[c] = pd.Series([pd.NA] * len(log), dtype="object")
+        log[c] = log[c].astype("object") if c in log else pd.Series([pd.NA] * len(log), dtype="object")
     todo = log["result"].isna() & log["game_id"].isin(set(pg_all["game_id"]))
     if todo.any():
         g = grade(log[todo], pg_all)
