@@ -29,7 +29,7 @@
 
 **Live status (2026-12-05 01:28 UTC):** the schedule is pushed and active. The test run passed (green) and created issue #2, which @-mentions gp4vp. The first test run created issue #1 but failed at the log-save step (no `logs/` folder yet); that is fixed in `8f87fb8`.
 
-**Still needed from gp4vp:** the `ODDS_API_KEY` secret is **not set yet** (`gh secret list` is empty). Paste the one command in `docs/SETUP_CHECKLIST.md` step 2 (gh is at `~/.local/bin/gh`). Without it, Sunday's capture fails safely: no credits are spent, and the failure is recorded in the logs.
+**Setup complete (2026-12-05 01:32 UTC):** the `ODDS_API_KEY` secret is set (confirmed with `gh secret list`). Nothing further is needed from gp4vp. The key is first used by the Sunday Dec 6 capture, around 16:00–16:45 UTC (11:00–11:45am ET).
 
 **Weekly (about 5 minutes):** check that the picks issues appeared and skim the Tuesday summary issue.
 

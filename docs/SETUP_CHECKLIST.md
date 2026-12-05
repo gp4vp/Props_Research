@@ -10,7 +10,7 @@ Claude starts this and gives you a one-time code.
 2. Enter the code Claude gave you, then click **Continue** and **Authorize**.
 3. Tell Claude "done".
 
-## 2. Store the Odds API key in GitHub (1 minute)
+## 2. Store the Odds API key in GitHub (1 minute) — DONE 2026-12-05
 Claude is not allowed to handle API keys itself, even from the `.env` file, so this one is yours. It copies the key from `.env` into GitHub without showing it on screen.
 1. Open the **Terminal** app (Cmd + Space, type "Terminal", press Enter).
 2. Paste this whole line and press Enter:
