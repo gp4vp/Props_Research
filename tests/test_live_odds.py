@@ -3,7 +3,7 @@ import json
 import pandas as pd
 import pytest
 
-from props.live_odds import BudgetStop, capture, due_window, missed_windows, windows
+from props.live_odds import BudgetStop, capture, due_window, missed_windows, next_capture_at, windows
 
 KEY = "SECRETKEY123"
 
@@ -165,3 +165,26 @@ def test_partly_captured_window_still_due():
     w = windows(SCHED)
     assert due_window(w, at("2026-12-06T19:30"), {"2026_13_LA_SF"}).window_id == "2026-12-06_1605"
     assert due_window(w, at("2026-12-06T19:30"), {"2026_13_LA_SF", "2026_13_NYG_DAL"}) is None
+
+
+# 2026-12-06 bug: GitHub's scheduler dropped every capture run in the 1pm band. A run that starts
+# early must be able to wait for the band itself, so we need the next capture time (target: 90 min before).
+def test_next_capture_is_90_min_before_next_open_window():
+    w = windows(SCHED)
+    assert next_capture_at(w, at("2026-12-06T12:00"), set()) == at("2026-12-06T16:30")
+    assert next_capture_at(w, at("2026-12-06T12:00"), {"2026_13_KC_DEN"}) == at("2026-12-06T19:35")
+
+
+def test_next_capture_is_now_when_inside_the_band_past_target():
+    w = windows(SCHED)
+    assert next_capture_at(w, at("2026-12-06T16:40"), set()) == at("2026-12-06T16:40")
+
+
+def test_next_capture_skips_a_window_whose_band_has_closed():
+    w = windows(SCHED)
+    assert next_capture_at(w, at("2026-12-06T16:50"), set()) == at("2026-12-06T19:35")    # 1pm band shut
+
+
+def test_no_next_capture_after_last_window():
+    w = windows(SCHED)
+    assert next_capture_at(w, at("2026-12-08T03:00"), set()) is None

@@ -9,7 +9,7 @@ from pathlib import Path
 import pandas as pd
 
 from props.live_grade import grade_open, running_table, stop_rule
-from props.live_odds import capture, due_window, missed_windows, windows
+from props.live_odds import capture, due_window, missed_windows, next_capture_at, windows
 from props.live_picks import COLS, append_log, build_picks, email_legs
 from props.live_state import Ledger
 from props.notify import post_issue, weekly_note, window_note
@@ -30,6 +30,34 @@ def load_data(root: Path = ROOT):
     runpy.run_path(str(root / "scripts/refresh_data.py"), run_name="__main__")
     return (pd.read_parquet(root / "data/processed/player_games.parquet"),
             pd.read_parquet(root / "data/raw/rosters_weekly.parquet"))
+
+
+def capture_wait_minutes(now, logs: Path = ROOT / "logs", schedule=None, wait_max: float = 0):
+    """Minutes to wait before the next capture, or None if there is none within wait_max (GitHub's own
+    timer drops and delays runs by hours, so a run that is already going waits for the band itself)."""
+    schedule = load_schedule() if schedule is None else schedule
+    w = windows(schedule)
+    at = next_capture_at(w[w["kickoff_utc"] >= START], now, Ledger(logs).settled_games())
+    if at is None:
+        return None
+    mins = (at - now).total_seconds() / 60
+    return mins if mins <= wait_max else None
+
+
+def wait_and_run(wait_max: float, logs: Path = ROOT / "logs", schedule=None, now_fn=None, sleep=None, run=None):
+    """Wait (up to wait_max min) for the next capture time, run, then say whether to start the next run
+    (chain=True when another capture is due within wait_max, so that run waits for it)."""
+    import time
+    now_fn = now_fn or (lambda: pd.Timestamp.now(tz="UTC"))
+    sleep = sleep or time.sleep
+    schedule = load_schedule() if schedule is None else schedule
+    run = run or (lambda now: run_windows(now=now, logs=logs, schedule=schedule))
+    wait = capture_wait_minutes(now_fn(), logs, schedule, wait_max)
+    if wait:
+        sleep(wait * 60)
+    report = run(now_fn())
+    nxt = capture_wait_minutes(now_fn(), logs, schedule, wait_max)
+    return report, bool(nxt)       # 0 = still due right now after a run: let the next timer retry, don't loop
 
 
 def _api_key(env) -> str:

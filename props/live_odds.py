@@ -14,6 +14,7 @@ PROP_MARKETS = "player_pass_yds,player_rush_yds,player_reception_yds"
 GAME_MARKETS = "totals,spreads"
 MERGE_MIN = 30          # games starting within 30 min of a window's first kickoff join it (Sun 4:05 + 4:25)
 DUE_FROM, DUE_TO = 75, 120
+TARGET = 90             # aim for 90 min before kickoff (gp4vp's choice), inside the 75-120 band
 NICK = {"ARI": "Cardinals", "ATL": "Falcons", "BAL": "Ravens", "BUF": "Bills", "CAR": "Panthers",
         "CHI": "Bears", "CIN": "Bengals", "CLE": "Browns", "DAL": "Cowboys", "DEN": "Broncos", "DET": "Lions",
         "GB": "Packers", "HOU": "Texans", "IND": "Colts", "JAX": "Jaguars", "KC": "Chiefs", "LA": "Rams",
@@ -48,6 +49,16 @@ def due_window(w: pd.DataFrame, now: pd.Timestamp, settled: set):
     open_ = w["game_ids"].map(lambda ids: not set(ids) <= settled)
     due = w[(mins >= DUE_FROM) & (mins <= DUE_TO) & open_]
     return None if due.empty else due.iloc[0]
+
+
+def next_capture_at(w: pd.DataFrame, now: pd.Timestamp, settled: set):
+    """When the next capture should run: 90 min before the next still-capturable window (now, if already past that)."""
+    mins = _minutes_to(w, now)
+    open_ = w["game_ids"].map(lambda ids: not set(ids) <= settled)
+    nxt = w[(mins >= DUE_FROM) & open_]
+    if nxt.empty:
+        return None
+    return max(now, nxt["kickoff_utc"].min() - pd.Timedelta(minutes=TARGET))
 
 
 def missed_windows(w: pd.DataFrame, now: pd.Timestamp, captured: set) -> pd.DataFrame:
