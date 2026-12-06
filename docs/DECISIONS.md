@@ -177,3 +177,8 @@ Step 3 was NO-GO (unclear). gp4vp chose a free, paper-only live test instead of 
   - Picks and the Tuesday summary are posted as issues in the repo that @-mention gp4vp. They are created with the Action's built-in token (`issues: write`).
   - All Gmail code and the GMAIL_* / EMAIL_TO secrets are removed. The only secret is ODDS_API_KEY.
   - The content is unchanged (rule 6). Log field names such as `emailed` now mean "delivered".
+
+## 2026-12-06: GitHub schedule unreliable, so runs wait and chain
+- **Evidence:** on Sat Dec 5 and Sun Dec 6, about 3 of roughly 80 scheduled capture slots fired, 3-8 hours late. Zero fired in the Sun 1pm band (16:00-16:45 UTC), so that window was missed (logged "missed", 0 credits). GitHub documents that scheduled runs can be delayed under high load and dropped.
+- **Change (`2d4ec56`, tests first):** `next_capture_at` (90 min before the next window still in or before its 75-120 band) and `wait_and_run`: a run waits up to 330 min on the runner for that time, captures, then starts the next run (workflow_dispatch) if another capture is within 330 min. Crons moved off the top of the hour (:07/:37, from 11 UTC). The capture band and target (75-120, aim 90) are unchanged.
+- **Cost:** about 6,000 runner minutes in December, against about 2,000 included on a private repo. Decision for gp4vp: go public (free), pay (~$24), or cap waits.
