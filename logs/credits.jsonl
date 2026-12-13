@@ -7,3 +7,14 @@
 {"time_utc": "2026-12-06T23:50:00.262028+00:00", "window_id": "2026-12-06_2020", "call": "events", "cost": 0, "used": 15, "remaining": 485}
 {"time_utc": "2026-12-06T23:50:00.398336+00:00", "window_id": "2026-12-06_2020", "call": "2026_13_HOU_PIT", "cost": 3, "used": 18, "remaining": 482}
 {"time_utc": "2026-12-06T23:50:00.553183+00:00", "window_id": "2026-12-06_2020", "call": "totals_spreads", "cost": 2, "used": 20, "remaining": 480}
+{"time_utc": "2026-12-13T16:30:00.133297+00:00", "window_id": "2026-12-13_1300", "call": "events", "cost": 0, "used": 20, "remaining": 480}
+{"time_utc": "2026-12-13T16:30:00.197501+00:00", "window_id": "2026-12-13_1300", "call": "2026_14_TB_BAL", "cost": 3, "used": 23, "remaining": 477}
+{"time_utc": "2026-12-13T16:30:00.244306+00:00", "window_id": "2026-12-13_1300", "call": "2026_14_NO_CAR", "cost": 3, "used": 26, "remaining": 474}
+{"time_utc": "2026-12-13T16:30:00.306128+00:00", "window_id": "2026-12-13_1300", "call": "2026_14_ATL_CLE", "cost": 3, "used": 29, "remaining": 471}
+{"time_utc": "2026-12-13T16:30:00.356535+00:00", "window_id": "2026-12-13_1300", "call": "2026_14_TEN_DET", "cost": 3, "used": 32, "remaining": 468}
+{"time_utc": "2026-12-13T16:30:00.445316+00:00", "window_id": "2026-12-13_1300", "call": "2026_14_CHI_MIA", "cost": 3, "used": 35, "remaining": 465}
+{"time_utc": "2026-12-13T16:30:00.502919+00:00", "window_id": "2026-12-13_1300", "call": "2026_14_DEN_NYJ", "cost": 3, "used": 38, "remaining": 462}
+{"time_utc": "2026-12-13T16:30:00.553243+00:00", "window_id": "2026-12-13_1300", "call": "2026_14_IND_PHI", "cost": 3, "used": 41, "remaining": 459}
+{"time_utc": "2026-12-13T16:30:00.613341+00:00", "window_id": "2026-12-13_1300", "call": "2026_14_HOU_WAS", "cost": 3, "used": 44, "remaining": 456}
+{"time_utc": "2026-12-13T16:30:00.670780+00:00", "window_id": "2026-12-13_1300", "call": "2026_14_KC_CIN", "cost": 3, "used": 47, "remaining": 453}
+{"time_utc": "2026-12-13T16:30:00.714849+00:00", "window_id": "2026-12-13_1300", "call": "totals_spreads", "cost": 2, "used": 49, "remaining": 451}
