@@ -5,3 +5,4 @@
 {"logged_utc": "2026-12-11T04:20:18.096161+00:00", "window_id": "2026-12-10_2015", "status": "missed"}
 {"logged_utc": "2026-12-13T16:30:46.101645+00:00", "window_id": "2026-12-13_1300", "status": "emailed", "v1_legs": 95, "emailed_legs": 5, "issue": "https://github.com/gp4vp/Props_Research/issues/5", "unmatched": [], "ambiguous": []}
 {"logged_utc": "2026-12-13T19:35:31.122224+00:00", "window_id": "2026-12-13_1605", "status": "error", "error": "ConnectionError"}
+{"logged_utc": "2026-12-14T02:26:11.631641+00:00", "window_id": "2026-12-13_2020", "status": "missed"}
