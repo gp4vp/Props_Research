@@ -1,6 +1,6 @@
 # STATUS — NFL Props Research Tool
 
-**Updated:** 2026-12-06 (afternoon)
+**Updated:** 2026-12-19 (evening)
 
 **Where we are:** Step 3 was NO-GO (unclear). gp4vp chose a free, paper-only live test through Week 18 (Step 5, built small; Step 4's delivery and pick log are folded in). **The Step 5 code is built and tested. It goes live once gp4vp finishes the setup checklist (`docs/SETUP_CHECKLIST.md`).** Target: the first capture before the Sunday Dec 6, 1pm ET window (Week 13). If setup isn't done in time, the next window is picked up automatically.
 
@@ -38,5 +38,7 @@
 **Needed from gp4vp (money):** waiting uses runner time. December is estimated at ~6,000 minutes, against ~2,000 included free on a private repo (GitHub: $12/month at $0.006/min). With no payment method, runs are blocked once that is used up (estimated around Dec 13-17). Choose: make the repo public (free), pay about $24 once for December, or cap waits (free, but windows will be missed again).
 
 **Known, pre-existing:** 2 tests in `tests/test_odds_check.py` (old Step 3 checker, not used by the live run) fail on main before and after this fix.
+
+**Check 2026-12-19:** 5 of 11 windows delivered since Dec 6 (issues #3-#7). Missed: Dec 6 1pm, Dec 7 MNF, Dec 10 TNF, Dec 13 night, Dec 14 MNF. Dec 13 4pm: lines bought, data load failed, no email. Dec 19 5pm: the first try failed on the data load; the queued retry posted #7, but its log commit hit a rebase conflict, so those picks are not in `picks.csv` (do not rebuild them). Credits: 70 used, 430 left. Runs not blocked by GitHub so far. Open fixes: (1) retry the nflverse data load; (2) keep the chain going after a failed run; (3) start weeknight chains earlier; (4) stop queued runs from losing their log commit. `GEMINI.md` added so Gemini can take over with the same rules.
 
 **Next:** go live; the final read after Week 18 is graded (around Jan 12).
