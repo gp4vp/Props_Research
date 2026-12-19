@@ -4,6 +4,7 @@ Safe to run as often as the schedule likes: every step checks the ledger in logs
 """
 import json
 import os
+import time
 from pathlib import Path
 
 import pandas as pd
@@ -16,11 +17,23 @@ from props.notify import post_issue, weekly_note, window_note
 
 ROOT = Path(__file__).resolve().parents[1]
 START = pd.Timestamp("2026-12-06", tz="UTC")       # first live window (Week 13 Sunday)
+CHAIN_HORIZON = 25 * 60                            # relay across 330m hops up to 25h before target capture
 
 
-def load_schedule() -> pd.DataFrame:
+def _retry(fn, tries: int = 3, wait: float = 5, sleep=None):
+    sleep = time.sleep if sleep is None else sleep
+    for i in range(tries):
+        try:
+            return fn()
+        except Exception:  # noqa: BLE001
+            if i + 1 == tries:
+                raise
+            sleep(wait)
+
+
+def load_schedule(sleep=None) -> pd.DataFrame:
     import nflreadpy as nfl
-    s = nfl.load_schedules([2026]).to_pandas()
+    s = _retry(lambda: nfl.load_schedules([2026]).to_pandas(), sleep=sleep)
     return s[s["game_type"] == "REG"]
 
 
@@ -32,32 +45,41 @@ def load_data(root: Path = ROOT):
             pd.read_parquet(root / "data/raw/rosters_weekly.parquet"))
 
 
-def capture_wait_minutes(now, logs: Path = ROOT / "logs", schedule=None, wait_max: float = 0):
-    """Minutes to wait before the next capture, or None if there is none within wait_max (GitHub's own
-    timer drops and delays runs by hours, so a run that is already going waits for the band itself)."""
+def capture_wait_minutes(now, logs: Path = ROOT / "logs", schedule=None, wait_max: float = 0,
+                         horizon: float | None = None):
+    """Minutes to wait before the next capture (capped at wait_max), or None if there is none within horizon
+    (defaults to wait_max). A larger horizon relays 330m runs from overnight/morning into evening windows."""
     schedule = load_schedule() if schedule is None else schedule
+    horizon = wait_max if horizon is None else horizon
     w = windows(schedule)
     at = next_capture_at(w[w["kickoff_utc"] >= START], now, Ledger(logs).settled_games())
     if at is None:
         return None
     mins = (at - now).total_seconds() / 60
-    return mins if mins <= wait_max else None
+    return min(mins, wait_max) if mins <= horizon else None
 
 
-def wait_and_run(wait_max: float, logs: Path = ROOT / "logs", schedule=None, now_fn=None, sleep=None, run=None):
-    """Wait (up to wait_max min) for the next capture time, run, then say whether to start the next run
-    (chain=True when another capture is due within wait_max, so that run waits for it)."""
-    import time
+def wait_and_run(wait_max: float, logs: Path = ROOT / "logs", schedule=None, now_fn=None, sleep=None, run=None,
+                 github_output=None, horizon: float | None = None):
+    """Wait (up to wait_max min) toward the next capture within horizon, run, then say whether to hand on
+    (chain=True when another capture is within horizon and > 0 min away)."""
     now_fn = now_fn or (lambda: pd.Timestamp.now(tz="UTC"))
     sleep = sleep or time.sleep
+    github_output = os.environ.get("GITHUB_OUTPUT") if github_output is None else github_output
     schedule = load_schedule() if schedule is None else schedule
     run = run or (lambda now: run_windows(now=now, logs=logs, schedule=schedule))
-    wait = capture_wait_minutes(now_fn(), logs, schedule, wait_max)
+    wait = capture_wait_minutes(now_fn(), logs, schedule, wait_max, horizon=horizon)
     if wait:
         sleep(wait * 60)
-    report = run(now_fn())
-    nxt = capture_wait_minutes(now_fn(), logs, schedule, wait_max)
-    return report, bool(nxt)       # 0 = still due right now after a run: let the next timer retry, don't loop
+    try:
+        report = run(now_fn())
+    finally:
+        nxt = capture_wait_minutes(now_fn(), logs, schedule, wait_max, horizon=horizon)
+        chain = bool(nxt)       # 0 = still due right now after a run: let the next timer retry, don't loop
+        if github_output:
+            with open(github_output, "a") as f:
+                f.write(f"chain={'true' if chain else 'false'}\n")
+    return report, chain
 
 
 def _api_key(env) -> str:
@@ -81,7 +103,7 @@ def _write_summary(logs: Path, log: pd.DataFrame, table: dict) -> None:
 
 
 def run_windows(now=None, env=None, get=None, logs: Path = ROOT / "logs", schedule=None, data_loader=load_data,
-                model=None) -> list[dict]:
+                model=None, sleep=None) -> list[dict]:
     import requests
     now = now or pd.Timestamp.now(tz="UTC")
     env = os.environ if env is None else env
@@ -114,7 +136,7 @@ def run_windows(now=None, env=None, get=None, logs: Path = ROOT / "logs", schedu
                and set(wi.at[p, "game_ids"]) <= settled]                                          # capture finished
     if pending:
         try:
-            pg_all, rosters = data_loader()
+            pg_all, rosters = _retry(data_loader, sleep=sleep)
         except Exception as exc:  # noqa: BLE001 - record it; the next run retries (no credits) until kickoff
             for wid in pending:
                 led.add("runs", {"window_id": wid, "status": "error", "error": type(exc).__name__})
@@ -153,7 +175,7 @@ def _finish_window(wid, wi, logs, led, env, schedule, model, pg_all, rosters) ->
 
 
 def grade_and_summarise(now=None, env=None, logs: Path = ROOT / "logs", data_loader=load_data,
-                        weekly=False) -> dict:
+                        weekly=False, sleep=None) -> dict:
     """weekly=True (the Tuesday-afternoon run) sends the summary, at most once per week."""
     now = now or pd.Timestamp.now(tz="UTC")
     env = os.environ if env is None else env
@@ -161,7 +183,7 @@ def grade_and_summarise(now=None, env=None, logs: Path = ROOT / "logs", data_loa
     log = _read_log(logs)
     if log.empty:
         return {"graded": 0}
-    pg_all, _ = data_loader()
+    pg_all, _ = _retry(data_loader, sleep=sleep)
     before = log["result"].notna().sum() if "result" in log else 0
     log = grade_open(log, pg_all)
     table = running_table(log)
