@@ -32,3 +32,13 @@
 {"time_utc": "2026-12-19T23:50:00.213627+00:00", "window_id": "2026-12-19_2020", "call": "events", "cost": 0, "used": 75, "remaining": 425}
 {"time_utc": "2026-12-19T23:50:00.381449+00:00", "window_id": "2026-12-19_2020", "call": "2026_15_CHI_BUF", "cost": 3, "used": 78, "remaining": 422}
 {"time_utc": "2026-12-19T23:50:00.588503+00:00", "window_id": "2026-12-19_2020", "call": "totals_spreads", "cost": 2, "used": 80, "remaining": 420}
+{"time_utc": "2026-12-20T16:30:00.122216+00:00", "window_id": "2026-12-20_1300", "call": "events", "cost": 0, "used": 80, "remaining": 420}
+{"time_utc": "2026-12-20T16:30:00.219614+00:00", "window_id": "2026-12-20_1300", "call": "2026_15_CIN_CAR", "cost": 3, "used": 83, "remaining": 417}
+{"time_utc": "2026-12-20T16:30:00.308270+00:00", "window_id": "2026-12-20_1300", "call": "2026_15_MIA_GB", "cost": 3, "used": 86, "remaining": 414}
+{"time_utc": "2026-12-20T16:30:00.383314+00:00", "window_id": "2026-12-20_1300", "call": "2026_15_JAX_HOU", "cost": 3, "used": 89, "remaining": 411}
+{"time_utc": "2026-12-20T16:30:00.449624+00:00", "window_id": "2026-12-20_1300", "call": "2026_15_CLE_NYG", "cost": 3, "used": 92, "remaining": 408}
+{"time_utc": "2026-12-20T16:30:00.514343+00:00", "window_id": "2026-12-20_1300", "call": "2026_15_BAL_PIT", "cost": 3, "used": 95, "remaining": 405}
+{"time_utc": "2026-12-20T16:30:00.652260+00:00", "window_id": "2026-12-20_1300", "call": "2026_15_NO_TB", "cost": 3, "used": 98, "remaining": 402}
+{"time_utc": "2026-12-20T16:30:00.747334+00:00", "window_id": "2026-12-20_1300", "call": "2026_15_IND_TEN", "cost": 3, "used": 101, "remaining": 399}
+{"time_utc": "2026-12-20T16:30:00.843142+00:00", "window_id": "2026-12-20_1300", "call": "2026_15_ATL_WAS", "cost": 3, "used": 104, "remaining": 396}
+{"time_utc": "2026-12-20T16:30:00.914121+00:00", "window_id": "2026-12-20_1300", "call": "totals_spreads", "cost": 2, "used": 106, "remaining": 394}
