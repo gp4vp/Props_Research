@@ -42,3 +42,8 @@
 {"time_utc": "2026-12-20T16:30:00.747334+00:00", "window_id": "2026-12-20_1300", "call": "2026_15_IND_TEN", "cost": 3, "used": 101, "remaining": 399}
 {"time_utc": "2026-12-20T16:30:00.843142+00:00", "window_id": "2026-12-20_1300", "call": "2026_15_ATL_WAS", "cost": 3, "used": 104, "remaining": 396}
 {"time_utc": "2026-12-20T16:30:00.914121+00:00", "window_id": "2026-12-20_1300", "call": "totals_spreads", "cost": 2, "used": 106, "remaining": 394}
+{"time_utc": "2026-12-20T19:35:00.190727+00:00", "window_id": "2026-12-20_1605", "call": "events", "cost": 0, "used": 106, "remaining": 394}
+{"time_utc": "2026-12-20T19:35:00.419129+00:00", "window_id": "2026-12-20_1605", "call": "2026_15_NYJ_ARI", "cost": 3, "used": 109, "remaining": 391}
+{"time_utc": "2026-12-20T19:35:00.678436+00:00", "window_id": "2026-12-20_1605", "call": "2026_15_DAL_LA", "cost": 3, "used": 112, "remaining": 388}
+{"time_utc": "2026-12-20T19:35:00.806107+00:00", "window_id": "2026-12-20_1605", "call": "2026_15_DEN_LV", "cost": 3, "used": 115, "remaining": 385}
+{"time_utc": "2026-12-20T19:35:00.947705+00:00", "window_id": "2026-12-20_1605", "call": "totals_spreads", "cost": 2, "used": 117, "remaining": 383}
