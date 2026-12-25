@@ -62,3 +62,6 @@
 {"time_utc": "2026-12-25T20:00:00.284341+00:00", "window_id": "2026-12-25_1630", "call": "events", "cost": 0, "used": 137, "remaining": 363}
 {"time_utc": "2026-12-25T20:00:00.394473+00:00", "window_id": "2026-12-25_1630", "call": "2026_16_BUF_DEN", "cost": 3, "used": 140, "remaining": 360}
 {"time_utc": "2026-12-25T20:00:00.511328+00:00", "window_id": "2026-12-25_1630", "call": "totals_spreads", "cost": 2, "used": 142, "remaining": 358}
+{"time_utc": "2026-12-25T23:45:00.193099+00:00", "window_id": "2026-12-25_2015", "call": "events", "cost": 0, "used": 142, "remaining": 358}
+{"time_utc": "2026-12-25T23:45:00.333984+00:00", "window_id": "2026-12-25_2015", "call": "2026_16_LA_SEA", "cost": 3, "used": 145, "remaining": 355}
+{"time_utc": "2026-12-25T23:45:00.477942+00:00", "window_id": "2026-12-25_2015", "call": "totals_spreads", "cost": 2, "used": 147, "remaining": 353}
