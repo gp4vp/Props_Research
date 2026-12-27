@@ -79,3 +79,7 @@
 {"time_utc": "2026-12-27T16:03:11.734162+00:00", "window_id": "2026-12-27_1300", "call": "2026_16_NE_NYJ", "cost": 3, "used": 172, "remaining": 328}
 {"time_utc": "2026-12-27T16:03:11.861151+00:00", "window_id": "2026-12-27_1300", "call": "2026_16_CAR_PIT", "cost": 3, "used": 175, "remaining": 325}
 {"time_utc": "2026-12-27T16:03:12.036517+00:00", "window_id": "2026-12-27_1300", "call": "totals_spreads", "cost": 2, "used": 177, "remaining": 323}
+{"time_utc": "2026-12-27T19:35:00.231788+00:00", "window_id": "2026-12-27_1605", "call": "events", "cost": 0, "used": 177, "remaining": 323}
+{"time_utc": "2026-12-27T19:35:00.384242+00:00", "window_id": "2026-12-27_1605", "call": "2026_16_TEN_LV", "cost": 3, "used": 180, "remaining": 320}
+{"time_utc": "2026-12-27T19:35:00.525799+00:00", "window_id": "2026-12-27_1605", "call": "2026_16_SF_KC", "cost": 3, "used": 183, "remaining": 317}
+{"time_utc": "2026-12-27T19:35:00.675795+00:00", "window_id": "2026-12-27_1605", "call": "totals_spreads", "cost": 2, "used": 185, "remaining": 315}
