@@ -24,3 +24,4 @@
 {"logged_utc": "2026-12-27T19:36:44.467891+00:00", "window_id": "2026-12-27_1605", "status": "emailed", "v1_legs": 23, "emailed_legs": 5, "issue": "https://github.com/gp4vp/Props_Research/issues/20", "unmatched": [], "ambiguous": []}
 {"logged_utc": "2026-12-27T23:52:16.912268+00:00", "window_id": "2026-12-27_2020", "status": "emailed", "v1_legs": 10, "emailed_legs": 5, "issue": "https://github.com/gp4vp/Props_Research/issues/21", "unmatched": [], "ambiguous": []}
 {"logged_utc": "2026-12-28T23:47:40.933198+00:00", "window_id": "2026-12-28_2015", "status": "emailed", "v1_legs": 7, "emailed_legs": 5, "issue": "https://github.com/gp4vp/Props_Research/issues/22", "unmatched": [], "ambiguous": []}
+{"logged_utc": "2026-12-30T01:53:51.872616+00:00", "status": "weekly_sent", "week_key": "2026-W53"}
